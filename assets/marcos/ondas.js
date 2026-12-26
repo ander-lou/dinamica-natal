@@ -1,0 +1,8 @@
+"use strict";
+
+// Envelopes RMS do áudio, amostrados a 24 quadros por segundo.
+const milestoneWaveforms = {
+  "machista-10": "AAF1/nZlknocNYr3pkqqgntrKHZmqdKIEWlVZbp1q4tUOXyjTQYOWafeiYIPncNTkfm/ZOECAAAAGemSfu4hUklXRLPl3qjr4//3RO3gQUMEAAAAAAAAAAAAAAAAAAAAAAM8/////dYvtvprrjqu//aOiw2tqnpv9iLEQ2wxVGEWhdao/vjXMLK5vz5tNGBGhts51bGQHEBAAAAAAFGzmWMlsU/vWcmVQYljrsy96ibinhSeulraJUYUZdnuZKxdLfiRHdbHJLIn344ndQIEAAAAAAAAAAAAAAAAMsaLCU//3/aKq7xRX/++SYngY//fPK//9snmMFBAAAAHTgv/6YOLiv0//74s2zVWwwPFS///wYaXq/z10wPIh/7zqbMEBAAAABz3oRJk+/6lhVRGDAAAAAAAAAAAAA",
+  "machista-20": "AAe/8huYDG03wREISkQklg7xNGQmqLI2PCt2zlMKT3oKIZYFA2/7sXBKTHFAECFO27pDEQLodEamWHz/jurt/+uhLOdW5nEidCgnLWygBPYLJu/wWJACCCAA6/aOrVBjwJ8/qGAN/8Sfuos61LIoTr/caeHAkydm4nlZidl//xQmbGEiqZZ2yHaucMK5/xVd//+qXUPBAAAAAAAAAr/82EBHv/1jCAPIT7wEXdN2/+vdSRVMAAAAAAAAAAAA",
+  "machista-30": "AAPhoy04w4wwsxzxuuvvx255542175342wyyxussebSAADFDAAswu20053798734242202145rkYQADHKGDr0y03qRKE55kMM/wKAY131Xp/z37+6111zxpHC090dDAg/5xtzPg43j07oCA4/255yuJf/1tyunVFBDFEDAAOz8/uLMv2vvlZw3tv81NA5vzmSPw6wugz1iKAJ80vzyRFr/waGAK/123y1eKS8uwVTMCGGGEN874lMOytocw5vzr/x920dGN+ymw0+MAn83kRR/rrwUWj/2z81///5+NAU//oqhUGACDEECCAVw//z1V2zWLO92g/2ns//1wrrs2zSt2iGA2/6zi4sU2zPz/9LHR4sw3wVLGGIHBejn//3xtOT/rPM9+5v03dksz12iNFJ418QOt/yytVMe7rvbm36320zy+/6647//+xZEBFHIHEAAAk/03/+tOw2tu2zt62++9fR/yy2ww23//1zwxxxtxvutwssyvwyzyxzvzt10wuwtvkZRKBAAAAAAAA"
+};

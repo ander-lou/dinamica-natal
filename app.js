@@ -14,6 +14,17 @@ const fullscreen = document.querySelector("#fullscreen");
 const resetDialog = document.querySelector("#reset-dialog");
 const celebration = document.querySelector("#celebration");
 const celebrationParticles = celebration.querySelector(".celebration-particles");
+const milestoneDialog = document.querySelector("#milestone-dialog");
+const milestoneButtons = [...document.querySelectorAll("[data-milestone]")];
+const milestoneListen = milestoneDialog.querySelector(".milestone-listen");
+const milestonePortrait = milestoneListen.querySelector(".milestone-portrait");
+const milestonePhoto = milestonePortrait.querySelector("img");
+const milestoneAudio = milestoneListen.querySelector("audio");
+const milestoneVideo = milestoneDialog.querySelector("video");
+const milestoneStatus = milestoneDialog.querySelector(".milestone-status");
+const waveform = milestonePortrait.querySelector("canvas");
+const waveContext = waveform.getContext("2d");
+const waveAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const celebrationDuration = 6000;
 const impactTime = 1.6;
@@ -33,7 +44,21 @@ const teams = {
     panel: document.querySelector("#pink-team"),
     score: document.querySelector("#pink-score"),
     reset: document.querySelector('[data-reset="pink"]'),
-    audio: ["feminista-baby", "feminista-poker-face", "feminista-american-boy"],
+    audio: ["feminista-baby", "feminista-poker-face", "feminista-american-boy", "feminista-rainha-do-tanque"],
+  },
+};
+
+const milestones = [10, 20, 30];
+const milestoneMessages = {
+  blue: {
+    10: { text: "Time Machista, vocês chegaram aos primeiros dez! Tem um recado especial esperando por vocês.", file: "machista-10", media: "audio" },
+    20: { text: "Time Machista, vinte pontos no placar! Essa mensagem é pra equipe toda.", file: "machista-20", media: "audio" },
+    30: { text: "Trinta pontos, Time Machista! Reúnam a equipe. Esse último recado é de vocês.", file: "machista-30", media: "audio" },
+  },
+  pink: {
+    10: { text: "Time Feminista, os primeiros dez pontos são de vocês! Essa é a primeira mensagem pra comemorar a marca." },
+    20: { text: "Vinte pontos, Time Feminista! A equipe tem uma mensagem em vídeo pra abrir agora.", file: "feminista-20", media: "video" },
+    30: { text: "Time Feminista, trinta pontos! Chamem a equipe toda e comemorem essa marca juntas." },
   },
 };
 
@@ -42,6 +67,10 @@ let celebrationTimeout;
 let celebrationTrigger;
 let playingClip;
 let teamToReset;
+let milestoneQueue = [];
+let currentMilestone = null;
+let milestonePlayer = null;
+let waveFrame;
 
 for (const team of Object.values(teams)) {
   team.clips = team.audio.map(name => {
@@ -122,11 +151,18 @@ function renderScore(key) {
   team.score.setAttribute("aria-label", score + (score === 1 ? " ponto" : " pontos"));
   team.score.dataset.digits = value.length > 4 ? "large" : value.length > 2 ? "medium" : "normal";
   team.reset.disabled = score === 0;
+  for (const button of milestoneButtons) {
+    if (button.closest(".milestone-group").dataset.team !== key) continue;
+    const mark = Number(button.dataset.milestone);
+    button.disabled = score < mark;
+    button.title = button.disabled ? "Disponível a partir de " + mark + " pontos" : "Abrir mensagem de " + mark + " pontos";
+  }
 }
 
 function addPoints(key, points, trigger) {
   const team = teams[key];
-  const total = Math.min(round.scores[key] + points, Number.MAX_SAFE_INTEGER);
+  const previous = round.scores[key];
+  const total = Math.min(previous + points, Number.MAX_SAFE_INTEGER);
   round.scores[key] = total;
   saveRound();
   renderScore(key);
@@ -141,7 +177,11 @@ function addPoints(key, points, trigger) {
   team.panel.classList.add("scored");
   team.effectTimeout = setTimeout(() => team.panel.classList.remove("scored"), 900);
 
+  for (const mark of milestones) {
+    if (previous < mark && total >= mark) milestoneQueue.push({ key, mark, trigger });
+  }
   if (points === 3) showCelebration(key, trigger);
+  showNextMilestone();
 }
 
 function showCelebration(key, trigger) {
@@ -219,6 +259,98 @@ function hideCelebration() {
   celebration.hidden = true;
   celebrationParticles.replaceChildren();
   if (restoreFocus) celebrationTrigger?.focus({ preventScroll: true });
+  showNextMilestone();
+}
+
+function showNextMilestone() {
+  if (currentMilestone || resetDialog.open || !celebration.hidden) return;
+  const entry = milestoneQueue.shift();
+  if (!entry) return;
+
+  currentMilestone = entry;
+  const { key, mark } = entry;
+  const message = milestoneMessages[key][mark];
+  const mediaPath = "./assets/marcos/" + message.file;
+  milestoneDialog.dataset.team = key;
+  milestoneDialog.querySelector("#milestone-recipient").textContent = "Mensagem para o " + teams[key].name;
+  milestoneDialog.querySelector("#milestone-title").textContent = mark + " pontos";
+  milestoneDialog.querySelector("#milestone-message").textContent = message.text;
+  milestoneStatus.hidden = true;
+  milestoneListen.hidden = message.media !== "audio";
+  milestoneVideo.hidden = message.media !== "video";
+
+  if (message.media === "audio") {
+    milestonePhoto.src = mediaPath + ".webp";
+    milestonePortrait.style.setProperty("--portrait", 'url("' + milestonePhoto.src + '")');
+    milestonePhoto.hidden = false;
+    milestoneAudio.src = mediaPath + ".mp3";
+    milestonePlayer = milestoneAudio;
+  } else if (message.media === "video") {
+    milestoneVideo.poster = mediaPath + ".webp";
+    milestoneVideo.src = mediaPath + ".mp4";
+    milestonePlayer = milestoneVideo;
+  }
+
+  milestoneDialog.showModal();
+  if (milestonePlayer === milestoneAudio) drawWaveform();
+  if (milestonePlayer) {
+    milestonePlayer.play().catch(error => {
+      if (currentMilestone === entry && milestoneDialog.open && error.name === "NotAllowedError") {
+        milestoneStatus.textContent = "Use o botão de reproduzir no player para abrir a mídia.";
+        milestoneStatus.hidden = false;
+      }
+    });
+  }
+}
+
+function drawWaveform() {
+  cancelAnimationFrame(waveFrame);
+  if (!waveContext || milestonePlayer !== milestoneAudio || !milestoneDialog.open) return;
+  const message = milestoneMessages[currentMilestone.key][currentMilestone.mark];
+  const frames = milestoneWaveforms[message.file] || "";
+  const now = Math.floor(milestoneAudio.currentTime * 24);
+  const playing = !milestoneAudio.paused && !milestoneAudio.ended;
+  const moving = playing && !reducedMotion.matches;
+  const bars = 49;
+  const center = Math.floor(bars / 2);
+  const spacing = waveform.width / bars;
+  const middle = waveform.height / 2;
+
+  waveContext.clearRect(0, 0, waveform.width, waveform.height);
+  waveContext.lineCap = "round";
+  waveContext.lineWidth = spacing * .40;
+  waveContext.strokeStyle = currentMilestone.key === "blue" ? "#c2ddff" : "#ffb9df";
+  waveContext.beginPath();
+  for (let index = 0; index < bars; index++) {
+    const offset = index - center;
+    const sample = moving && !milestoneAudio.muted && milestoneAudio.volume > 0
+      ? Math.max(0, waveAlphabet.indexOf(frames[now + offset])) / 63 : 0;
+    const weight = 1 - Math.abs(offset) / (bars * .8);
+    const height = 3 + sample * weight * (middle - 10);
+    const x = spacing * (index + .5);
+    waveContext.moveTo(x, middle - height);
+    waveContext.lineTo(x, middle + height);
+  }
+  waveContext.stroke();
+  if (moving) waveFrame = requestAnimationFrame(drawWaveform);
+}
+
+function closeMilestone() {
+  cancelAnimationFrame(waveFrame);
+  if (milestonePlayer) {
+    const player = milestonePlayer;
+    milestonePlayer = null;
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  }
+  milestoneVideo.removeAttribute("poster");
+  milestonePhoto.removeAttribute("src");
+  milestonePortrait.style.removeProperty("--portrait");
+  const trigger = currentMilestone?.trigger;
+  currentMilestone = null;
+  trigger?.focus({ preventScroll: true });
+  showNextMilestone();
 }
 
 function clockRemaining() {
@@ -331,15 +463,45 @@ for (const key of Object.keys(teams)) {
   teams[key].reset.addEventListener("click", () => openReset(key));
 }
 
+for (const button of milestoneButtons) {
+  const key = button.closest(".milestone-group").dataset.team;
+  const mark = Number(button.dataset.milestone);
+  button.setAttribute("aria-label", "Mensagem de " + mark + " pontos do " + teams[key].name);
+  button.addEventListener("click", () => {
+    if (round.scores[key] < mark) return;
+    milestoneQueue = milestoneQueue.filter(entry => entry.key !== key || entry.mark !== mark);
+    milestoneQueue.unshift({ key, mark, trigger: button });
+    if (!celebration.hidden) hideCelebration();
+    else showNextMilestone();
+  });
+}
+
+milestoneDialog.querySelector(".milestone-close").addEventListener("click", () => milestoneDialog.close());
+milestoneDialog.addEventListener("close", closeMilestone);
+for (const event of ["playing", "pause", "ended", "seeked", "volumechange"]) {
+  milestoneAudio.addEventListener(event, drawWaveform);
+}
+for (const player of [milestoneAudio, milestoneVideo]) {
+  player.addEventListener("playing", () => { milestoneStatus.hidden = true; });
+  player.addEventListener("error", () => {
+    if (milestonePlayer !== player || !milestoneDialog.open) return;
+    milestoneStatus.textContent = "A mídia não carregou. Feche a mensagem e tente abrir de novo.";
+    milestoneStatus.hidden = false;
+  });
+}
+reducedMotion.addEventListener("change", drawWaveform);
+
 resetDialog.addEventListener("close", () => {
   if (resetDialog.returnValue === "reset") {
     round.scores[teamToReset] = 0;
     saveRound();
     renderScore(teamToReset);
+    milestoneQueue = milestoneQueue.filter(entry => entry.key !== teamToReset);
     announcement.textContent = teams[teamToReset].name + " voltou a zero pontos.";
     document.querySelector('[data-team="' + teamToReset + '"][data-points="1"]').focus();
   }
   teamToReset = null;
+  showNextMilestone();
 });
 
 timerToggle.addEventListener("click", toggleTimer);
@@ -361,10 +523,14 @@ const shortcuts = {
 };
 
 document.addEventListener("keydown", event => {
-  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || resetDialog.open) return;
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || resetDialog.open || milestoneDialog.open) return;
   const key = event.key.toLowerCase();
 
-  if (key === "escape" && !celebration.hidden) hideCelebration();
+  if (key === "escape" && !celebration.hidden) {
+    event.preventDefault();
+    hideCelebration();
+    return;
+  }
   if (key === " " && !event.target.matches("button:focus-visible")) {
     event.preventDefault();
     toggleTimer();

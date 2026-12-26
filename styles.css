@@ -425,6 +425,63 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .timer-reset:hover:enabled { background: #392c49; }
 .timer-reset .icon { width: 17px; height: 17px; }
 
+.milestones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px clamp(10px, 1.8vw, 28px);
+  margin-top: clamp(12px, 1.6vh, 24px);
+  padding: 6px 10px;
+  border: 1px solid #393047;
+  border-radius: 12px;
+  background: #16121f;
+}
+
+.milestones h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #e4d8f2;
+  font-size: .81rem;
+}
+
+.milestones h2 .icon { width: 17px; height: 17px; color: #c5a8f3; }
+
+.milestone-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--message-accent);
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.milestone-group[data-team="blue"], .milestone-dialog[data-team="blue"] {
+  --message-accent: #a7ccff;
+  --message-rgb: 116 175 255;
+}
+
+.milestone-group[data-team="pink"], .milestone-dialog[data-team="pink"] {
+  --message-accent: #ffa8d4;
+  --message-rgb: 255 117 192;
+}
+
+.milestone-group > span { margin-right: 3px; }
+.milestone-group button {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid rgb(var(--message-rgb) / .56);
+  border-radius: 7px;
+  background: rgb(var(--message-rgb) / .15);
+  font-size: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+.milestone-group button:hover:enabled { background: rgb(var(--message-rgb) / .27); }
+.milestone-group button:disabled { color: #beb3ce; border-color: #6b5f7a; background: transparent; opacity: .63; }
+
 .shortcuts {
   display: flex;
   justify-content: center;
@@ -468,6 +525,116 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 .dialog-actions button { min-height: 44px; border-radius: 8px; padding: 0 12px; font-weight: 700; font-size: .84rem; }
 .dialog-cancel { background: #30253c; border: 1px solid #544461; }
 .dialog-confirm { background: #eadbfc; color: #261831; border: 1px solid #eadbfc; }
+
+.milestone-dialog {
+  width: min(calc(100% - 26px), clamp(740px, 45vw, 1460px));
+  max-width: none;
+  max-height: min(94vh, 94dvh);
+  overflow: auto;
+  padding: clamp(16px, 2.2vw, 48px);
+  border: 1px solid rgb(var(--message-rgb) / .65);
+  border-radius: clamp(14px, 1.5vw, 32px);
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(var(--message-rgb) / .15), transparent 60%),
+    #15111e;
+  box-shadow: 0 24px 90px #000c, inset 0 2px rgb(var(--message-rgb) / .65);
+  color: #fff7fc;
+}
+
+.milestone-dialog::backdrop { background: #08060ae3; }
+
+.milestone-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.milestone-header .milestone-recipient {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-size: clamp(.74rem, .95vw, 1.75rem);
+  font-weight: 800;
+  color: var(--message-accent);
+}
+.milestone-recipient .icon { width: 19px; height: 19px; }
+.milestone-dialog h2 {
+  margin: 0;
+  font: italic 900 clamp(3.1rem, 5.7vw, 10.5rem)/.94 var(--display);
+  letter-spacing: -.015em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 24px rgb(var(--message-rgb) / .28);
+}
+.milestone-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid rgb(var(--message-rgb) / .44);
+  border-radius: 9px;
+  background: #241c30;
+  font-size: clamp(.79rem, .84vw, 1.6rem);
+  font-weight: 700;
+}
+.milestone-close:hover { background: #38283f; }
+.milestone-close span { color: var(--message-accent); font-size: 1.4em; line-height: 1; }
+.milestone-dialog .milestone-message {
+  margin: clamp(9px, 1.35vh, 18px) 0 0;
+  font-size: clamp(.94rem, 1.2vw, 2rem);
+  color: #e7e0ee;
+}
+
+.milestone-listen, .milestone-video { margin-top: clamp(14px, 1.8vh, 28px); }
+.milestone-listen {
+  overflow: hidden;
+  display: grid;
+  gap: 8px;
+  padding: 0 0 5px;
+  border: 1px solid rgb(var(--message-rgb) / .35);
+  border-radius: 13px;
+  background: #0a0810;
+}
+.milestone-portrait {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: clamp(145px, 41vh, 870px);
+  max-height: max(115px, 48dvh);
+  background: radial-gradient(ellipse at center, rgb(var(--message-rgb) / .28), #0a0810 77%);
+}
+.milestone-portrait::before, .milestone-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.milestone-portrait::before {
+  z-index: -1;
+  background: var(--portrait, none) center / cover;
+  filter: blur(18px) brightness(.54);
+  transform: scale(1.1);
+}
+.milestone-portrait::after { background: linear-gradient(0deg, #08050ce8, transparent 49%); }
+.milestone-portrait img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.milestone-wave {
+  position: absolute;
+  z-index: 1;
+  inset: auto 6% 2px;
+  width: 88%;
+  height: clamp(50px, 10vh, 200px);
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgb(var(--message-rgb) / .76));
+}
+.milestone-listen audio { width: calc(100% - 16px); min-height: 44px; margin: 0 8px; }
+.milestone-video {
+  display: block;
+  width: 100%;
+  max-height: min(53vh, 53dvh);
+  border: 1px solid rgb(var(--message-rgb) / .35);
+  border-radius: 13px;
+  background: #08060d;
+}
+.milestone-dialog .milestone-status { margin: 7px 0 0; font-size: .83rem; color: var(--message-accent); }
 
 .point-effect {
   pointer-events: none;
@@ -1047,6 +1214,9 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   .timer-toggle { padding-inline: 1vw; }
   .shortcuts { font-size: .68vw; }
   .shortcuts kbd { font-size: .6vw; }
+  .milestones h2, .milestone-group { font-size: .75vw; }
+  .milestone-group button { min-height: 2.4vh; padding-inline: .55vw; }
+  .milestone-close { min-height: 3.4vh; padding-inline: .58vw; }
   .celebration-copy { width: 48vw; }
   .celebration-team { font-size: 4.2vw; }
   .celebration-copy strong { font-size: 23vw; }
@@ -1110,6 +1280,11 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   .timer-toggle { min-width: 80px; gap: 4px; padding-inline: 6px; font-size: .76rem; }
   .shortcuts { gap: 8px 12px; }
   .shortcuts > span:first-child { display: none; }
+  .milestones { justify-content: space-between; gap: 6px 8px; }
+  .milestones h2 { flex-basis: 100%; }
+  .milestone-group { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .milestone-group > span { grid-column: 1 / -1; margin: 0 0 1px; }
+  .milestone-group button { min-height: 38px; padding-inline: 4px; }
   .celebration-art { background-position: center, center, 67% center; }
   .celebration { --impact-x: 58%; --impact-y: 26%; }
   .scene-prop { width: 44vmin; }
@@ -1132,6 +1307,7 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 
 @media (pointer: coarse) {
   .shortcuts { display: none; }
+  .milestone-group button { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
