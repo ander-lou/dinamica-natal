@@ -585,6 +585,12 @@ timerStage.addEventListener("close", () => {
   (timerExpand.hidden ? timerToggle : timerExpand).focus({ preventScroll: true });
   showNextMilestone();
 });
+// A pergunta de uma partida restaurada não deve expirar durante a abertura.
+if (round.clock.deadline !== null) {
+  round.clock.remaining = clockRemaining();
+  round.clock.deadline = null;
+  saveRound();
+}
 document.addEventListener("visibilitychange", renderTimer);
 window.addEventListener("pageshow", renderTimer);
 renderTimer();
@@ -602,6 +608,7 @@ const shortcuts = {
 };
 
 document.addEventListener("keydown", event => {
+  if (document.documentElement.classList.contains("em-abertura")) return;
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || resetDialog.open || milestoneDialog.open) return;
   const key = event.key.toLowerCase();
   if (timerStage.open && key !== "f") return;

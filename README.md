@@ -2,6 +2,20 @@
 
 Placar de dois times para exibir na TV. Abra o [placar no GitHub Pages](https://ander-lou.github.io/dinamica-natal/) ou abra `index.html` no navegador.
 
+## Abertura
+
+Clique em **Começar dinâmica** para assistir à abertura de 1min30s com som. Ao final, o placar aparece automaticamente. Para rever a abertura, recarregue a página.
+
+- **Espaço** pausa ou retoma a abertura. **F** alterna a tela cheia.
+- **Esc** vai direto para o placar, inclusive na tela inicial. Se o navegador usar Esc para sair da tela cheia, pressione a tecla novamente.
+- Mova o mouse ou toque na tela para mostrar os controles de pausa e **Pular abertura**.
+
+Os pontos ficam salvos. Se você recarregar a página durante uma pergunta, o tempo restante é restaurado em pausa. Os atalhos de pontuação ficam bloqueados durante a abertura.
+
+A animação em `animacao.js` acompanha o tempo da faixa de `assets/abertura/`. Em dispositivos com redução de movimento, as cenas passam como quadros estáticos. A fonte Barlow Condensed acompanha o site com a [licença SIL OFL](assets/abertura/OFL.txt).
+
+## Placar
+
 | Tecla | Ação |
 | --- | --- |
 | A | +1 ponto para o Time Machista |

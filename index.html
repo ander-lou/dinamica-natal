@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="em-abertura">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c0b13">
   <meta name="description" content="Placar e cronômetro da dinâmica Machismo vs Feminismo.">
-  <title>Machismo vs Feminismo — Placar</title>
+  <title>Machismo vs Feminismo — Dinâmica de Natal</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/abertura/luvas.webp" as="image" fetchpriority="high">
   <link rel="preload" as="image" href="./assets/time-machista-4k.webp" fetchpriority="low" media="(min-width: 1800px), (min-width: 900px) and (min-resolution: 1.5dppx)">
   <link rel="preload" as="image" href="./assets/time-feminista-4k.webp" fetchpriority="low" media="(min-width: 1800px), (min-width: 900px) and (min-resolution: 1.5dppx)">
   <link rel="preload" as="image" href="./assets/celebracao/bomba.webp" fetchpriority="low" media="(prefers-reduced-motion: no-preference)">
@@ -15,10 +16,14 @@
   <link rel="preload" as="image" href="./assets/celebracao/acessorios.webp" fetchpriority="low" media="(prefers-reduced-motion: no-preference)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./abertura.css?v=10">
   <script src="./assets/marcos/ondas.js?v=7" defer></script>
-  <script src="./app.js?v=9" defer></script>
+  <script src="./app.js?v=10" defer></script>
+  <script src="./animacao.js?v=10" defer></script>
+  <script src="./abertura.js?v=10" defer></script>
+  <noscript><style>#abertura { display: none; }</style></noscript>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,7 +41,33 @@
     <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
   </svg>
 
-  <header class="topbar">
+  <section id="abertura" role="dialog" aria-modal="true" aria-label="Abertura da dinâmica">
+    <div id="cartaz">
+      <img class="capa" src="./assets/abertura/luvas.webp" alt="" fetchpriority="high">
+      <div class="faiscas" aria-hidden="true"></div>
+      <h1 class="logotipo">
+        <span class="sr-only">Machismo vs Feminismo</span>
+        <canvas aria-hidden="true"></canvas>
+      </h1>
+      <button id="comecar" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
+        Começar dinâmica
+      </button>
+    </div>
+    <div id="sessao" hidden>
+      <canvas id="filme" role="img" aria-label="Anderson e Kauany, Victor e Marilia, Igor e Fernanda. Três casais dançam no ringue. Time Machista contra Time Feminista."></canvas>
+      <audio id="tema" preload="auto" src="./assets/abertura/tema.mp3"></audio>
+      <div class="transporte">
+        <button type="button" id="pausa" aria-label="Pausar abertura" title="Pausar abertura (Espaço)"><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg></button>
+        <button type="button" id="pular">Pular abertura <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l11 7-11 7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></svg></button>
+      </div>
+      <div id="andamento" aria-hidden="true"></div>
+    </div>
+    <button id="expandir" type="button" title="Tela cheia (F)" aria-label="Tela cheia"><svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg></button>
+    <p id="estado-abertura" role="status" hidden></p>
+  </section>
+
+  <header class="topbar" inert>
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-board"/></svg></span>
@@ -49,7 +80,7 @@
     </div>
   </header>
 
-  <main class="arena">
+  <main class="arena" inert>
     <h1 class="matchup">
       <span class="matchup-blue">Machismo</span>
       <span class="versus"><span>vs</span></span>

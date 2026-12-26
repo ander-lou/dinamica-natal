@@ -1,0 +1,206 @@
+@font-face {
+  font-family: Cartaz;
+  src: url("./assets/abertura/barlow-condensed-black.ttf") format("truetype");
+  font-weight: 900;
+  font-display: swap;
+}
+
+html.em-abertura { overflow: hidden; background: #050311; }
+.em-abertura :is(.topbar,.arena) { visibility: hidden; }
+#abertura {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #050311;
+  z-index: 50;
+}
+#cartaz, #sessao { position: absolute; inset: 0; }
+#cartaz {
+  --choque: 26%;
+  background: linear-gradient(100deg,#020824,#080314 50%,#26031b);
+}
+#cartaz .capa {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.faiscas {
+  position: absolute;
+  left: 50%;
+  top: var(--choque);
+  pointer-events: none;
+}
+.faiscas::before {
+  content: "";
+  position: absolute;
+  width: 22vmin;
+  height: 22vmin;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, #fff 0%, #fff6b997 18%, #ffa91b44 52%, transparent);
+  mix-blend-mode: screen;
+  animation: brilhar 2s ease-in-out infinite alternate;
+}
+.faiscas i {
+  position: absolute;
+  background: #fffac2;
+  width: 2px;
+  height: 1.2vmin;
+  box-shadow: 0 0 5px 1px #ff9c2a;
+  opacity: 0;
+  animation: voar var(--tempo) var(--atraso) linear infinite;
+}
+@keyframes voar {
+  0% { transform: rotate(var(--angulo)) translateY(-6vmin); }
+  18% { opacity: .95; }
+  100% { transform: rotate(var(--angulo)) translateY(var(--distancia)) scale(.3); }
+}
+@keyframes brilhar { from { opacity: .38; } to { opacity: .92; scale: 1.23; } }
+
+.logotipo {
+  position: absolute;
+  inset: 55% auto auto 50%;
+  width: min(91vw, 166vh);
+  margin: 0;
+  transform: translate(-50%,-50%);
+  line-height: 0;
+  pointer-events: none;
+}
+.logotipo canvas { width: 100%; height: auto; }
+#comecar {
+  position: absolute;
+  top: 79%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  gap: .48em;
+  padding: .87em 1.65em;
+  white-space: nowrap;
+  border: 1px solid #fff09c;
+  border-radius: 999px;
+  background: linear-gradient(#ffe868,#ffc329);
+  color: #170e14;
+  box-shadow: inset 0 1px 0 #fff8ab, 0 .2em 0 #cf7403, 0 .42em .8em #03000b96, 0 0 2em #fcac1526;
+  font: 800 clamp(17px, 2.75vmin, 38px)/1.2 var(--body);
+  letter-spacing: -.025em;
+  transition: scale .18s, filter .18s;
+  transform-origin: 0 0;
+}
+#comecar .icon { width: 1.35em; height: 1.35em; margin-left: -.38em; }
+#comecar:hover { scale: 1.045; filter: brightness(1.09); }
+#comecar:active { scale: .98; }
+#abertura button:focus-visible { outline: 3px solid white; outline-offset: 7px; }
+#expandir, .transporte button {
+  background: #090816a8;
+  border: 1px solid #ffffff50;
+  border-radius: 24px;
+  color: white;
+  font-size: clamp(14px,1.65vmin,24px);
+  font-weight: 650;
+  height: max(44px, 5.5vmin);
+  min-width: max(44px, 5.5vmin);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+#expandir {
+  position: absolute;
+  right: max(18px, 3.3vmin, env(safe-area-inset-right));
+  top: max(18px, 3.3vmin, env(safe-area-inset-top));
+}
+#expandir .icon, .transporte .icon { width: 1.4em; height: 1.4em; }
+#expandir:hover, .transporte button:hover { background: #100d1f; border-color: white; }
+#sessao { background: #03020a; display: grid; place-items: center; }
+#filme { width: 100%; height: 100%; object-fit: contain; position: absolute; }
+.transporte {
+  position: absolute;
+  bottom: max(18px, 3.3vmin, env(safe-area-inset-bottom));
+  inset-inline: max(18px, 3.3vmin, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.transporte #pular { gap: .32em; padding: 0 .92em 0 1.2em; }
+#andamento {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg,#399bff, #fff, #ff388e);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.somente-filme { cursor: none; }
+.transporte, #expandir, #andamento { transition: opacity .35s ease; }
+.somente-filme :is(.transporte, #expandir, #andamento) { opacity: 0; pointer-events: none; }
+#estado-abertura {
+  position: absolute;
+  inset: auto 50% max(18px, 3.3vmin, env(safe-area-inset-bottom)) auto;
+  transform: translateX(50%);
+  margin: 0;
+  background: #0a0819ed;
+  padding: 12px 18px;
+  border-radius: 10px;
+  text-align: center;
+  width: max-content;
+  max-width: 85vw;
+  font-size: clamp(14px,1.7vmin,26px);
+}
+
+@media (min-aspect-ratio: 19/10) {
+  #cartaz .capa { object-fit: fill; }
+}
+@media (max-aspect-ratio: 7/5) {
+  #cartaz .capa {
+    width: 120%;
+    left: -10%;
+    object-fit: fill;
+    height: min(100%, 75vw);
+    top: calc(28% - min(26%,19.5vw));
+    mask-image: linear-gradient(transparent, black 8% 71%, transparent);
+  }
+  #cartaz { --choque: 28%; }
+  .logotipo { width: 97%; top: 54%; }
+  #comecar { top: 73%; }
+}
+@media (max-aspect-ratio: 1/1) {
+  #sessao::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(#0602184a, #090418b8 38%, #090418b8 62%, #0602184a),
+      url("./assets/abertura/ringue.webp") center / 100% 100%;
+    filter: blur(12px);
+    opacity: .58;
+  }
+  #cartaz {
+    --choque: 25%;
+    background: linear-gradient(0deg, #040310, transparent 80%),linear-gradient(108deg,#04185c,#090516 50%,#620738);
+  }
+  #cartaz .capa {
+    top: calc(25% - 20.8vw);
+    height: 80vw;
+    mask-image: linear-gradient(transparent 0%, black 12% 55%, transparent 93%);
+  }
+  .logotipo { top: 54%; width: min(94vw, 63vh); }
+  #comecar { top: 85%; font-size: clamp(16px,4.8vw,24px); }
+}
+@media (max-width: 780px) { #estado-abertura { bottom: 88px; } }
+@media (max-height: 500px) and (max-aspect-ratio: 1/1) {
+  .logotipo { top: 51%; width: 55vh; }
+  #comecar { top: 84%; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faiscas { display: none; }
+  #comecar, .transporte, #expandir, #andamento { transition: none; }
+  #comecar:hover { scale: none; }
+}
