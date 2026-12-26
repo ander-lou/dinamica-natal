@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0b13">
+  <meta name="description" content="Placar e cronômetro da dinâmica Machismo vs Feminismo.">
+  <title>Machismo vs Feminismo — Placar</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-board" viewBox="0 0 24 24"><path d="M7 7h2v10H7zM15 7h2v10h-2zM12 10v.01M12 14v.01M3 5h18v14H3z"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="icon-collapse" viewBox="0 0 24 24"><path d="M4 8h4V4m12 4h-4V4M8 20v-4H4m12 4v-4h4"/></symbol>
+    <symbol id="icon-mars" viewBox="0 0 24 24"><circle cx="9.5" cy="14.5" r="5.5"/><path d="m14 10 6-6m-5 0h5v5"/></symbol>
+    <symbol id="icon-venus" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V22m-3.5-3.5h7"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 4v5h5M3.8 9a8.5 8.5 0 1 1-.2 5.5"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M10 2h4m5.5 3.5 1.5 1.5"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6.5 9.5h.01m3.5 0h.01m3.5 0h.01m3.5 0h.01M6.5 14.5h.01m3.5 0h4m3.5 0h.01"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m13.5 2-9 12H11l-.5 8 9-12H13z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-board"/></svg></span>
+        <span>Placar da dinâmica</span>
+      </div>
+      <button type="button" class="screen-button" id="fullscreen" title="Tela cheia (F)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+        <span>Tela cheia</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="arena">
+    <h1 class="matchup">
+      <span class="matchup-blue">Machismo</span>
+      <span class="versus"><span>vs</span></span>
+      <span class="matchup-pink">Feminismo</span>
+    </h1>
+
+    <div class="board">
+      <section class="team team--blue" id="blue-team" aria-labelledby="blue-title">
+        <div class="team-art" aria-hidden="true"></div>
+        <div class="team-content">
+          <div class="team-heading">
+            <span class="team-emblem"><svg class="icon" aria-hidden="true"><use href="#icon-mars"/></svg></span>
+            <h2 id="blue-title"><span>Time</span> Machista</h2>
+          </div>
+          <div class="score-area">
+            <span class="score" id="blue-score" aria-label="0 pontos">00</span>
+            <span class="score-caption" aria-hidden="true">Pontos</span>
+            <div class="point-effect" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="team-actions">
+          <button type="button" class="point-button" data-team="blue" data-points="1" aria-label="Adicionar 1 ponto ao Time Machista" title="Adicionar 1 ponto (A)"><strong>+1</strong><span>ponto</span></button>
+          <button type="button" class="point-button point-button--big" data-team="blue" data-points="3" aria-label="Adicionar 3 pontos ao Time Machista" title="Adicionar 3 pontos (S)"><strong>+3</strong><span>pontos</span><svg class="icon bolt" aria-hidden="true"><use href="#icon-bolt"/></svg></button>
+          <button type="button" class="reset-button" data-reset="blue" aria-label="Zerar Time Machista" disabled><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg><span>Zerar</span></button>
+        </div>
+      </section>
+
+      <section class="team team--pink" id="pink-team" aria-labelledby="pink-title">
+        <div class="team-art" aria-hidden="true"></div>
+        <div class="team-content">
+          <div class="team-heading">
+            <span class="team-emblem"><svg class="icon" aria-hidden="true"><use href="#icon-venus"/></svg></span>
+            <h2 id="pink-title"><span>Time</span> Feminista</h2>
+          </div>
+          <div class="score-area">
+            <span class="score" id="pink-score" aria-label="0 pontos">00</span>
+            <span class="score-caption" aria-hidden="true">Pontos</span>
+            <div class="point-effect" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="team-actions">
+          <button type="button" class="point-button" data-team="pink" data-points="1" aria-label="Adicionar 1 ponto ao Time Feminista" title="Adicionar 1 ponto (K)"><strong>+1</strong><span>ponto</span></button>
+          <button type="button" class="point-button point-button--big" data-team="pink" data-points="3" aria-label="Adicionar 3 pontos ao Time Feminista" title="Adicionar 3 pontos (L)"><strong>+3</strong><span>pontos</span><svg class="icon bolt" aria-hidden="true"><use href="#icon-bolt"/></svg></button>
+          <button type="button" class="reset-button" data-reset="pink" aria-label="Zerar Time Feminista" disabled><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg><span>Zerar</span></button>
+        </div>
+      </section>
+    </div>
+
+    <section class="timer" id="timer" aria-labelledby="timer-heading">
+      <div class="timer-heading">
+        <span class="timer-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clock"/></svg></span>
+        <div>
+          <h2 id="timer-heading">Tempo de resposta</h2>
+          <span class="timer-status" id="timer-status">Por pergunta</span>
+        </div>
+      </div>
+      <div class="timer-display">
+        <div class="timer-digits" id="timer-digits" role="timer">01:00</div>
+        <div class="timer-track" aria-hidden="true"><div id="timer-progress"></div></div>
+      </div>
+      <div class="timer-actions">
+        <button type="button" class="timer-reset" id="timer-reset" aria-label="Reiniciar cronômetro" title="Voltar para 01:00" disabled><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
+        <button type="button" class="timer-toggle" id="timer-toggle" title="Iniciar ou pausar (Espaço)">
+          <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span>Iniciar</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="shortcuts" aria-label="Atalhos de teclado">
+      <span><svg class="icon" aria-hidden="true"><use href="#icon-keyboard"/></svg> Atalhos</span>
+      <span class="shortcut-blue"><kbd>A</kbd> +1 <kbd>S</kbd> +3 <span class="shortcut-name">Machista</span></span>
+      <span class="shortcut-pink"><kbd>K</kbd> +1 <kbd>L</kbd> +3 <span class="shortcut-name">Feminista</span></span>
+      <span><kbd>Espaço</kbd> Cronômetro</span>
+    </footer>
+  </main>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <form method="dialog">
+      <h2 id="reset-title">Zerar pontuação?</h2>
+      <p id="reset-description"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="dialog-cancel" autofocus>Cancelar</button>
+        <button type="submit" value="reset" class="dialog-confirm">Zerar pontos</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="celebration" id="celebration" hidden>
+    <div class="celebration-art" aria-hidden="true"></div>
+    <div class="celebration-lines" aria-hidden="true"></div>
+    <div class="celebration-particles" aria-hidden="true"></div>
+    <div class="celebration-copy" aria-hidden="true">
+      <span class="celebration-team"></span>
+      <strong>+3</strong>
+      <span class="celebration-caption">Pontos!</span>
+    </div>
+    <button type="button" class="celebration-skip">Pular animação <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="sr-only" role="status" id="announcement"></div>
+  <noscript>Ative o JavaScript para usar o placar e o cronômetro.</noscript>
+</body>
+</html>
