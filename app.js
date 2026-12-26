@@ -16,7 +16,9 @@ const celebration = document.querySelector("#celebration");
 const celebrationParticles = celebration.querySelector(".celebration-particles");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const celebrationDuration = 6000;
+const impactTime = 1.6;
 celebration.style.setProperty("--scene-duration", celebrationDuration + "ms");
+celebration.style.setProperty("--impact-time", impactTime + "s");
 
 const teams = {
   blue: {
@@ -168,16 +170,19 @@ function buildCelebrationEffects(key) {
     particles.append(particle);
   };
 
-  const centers = blue ? [[56, 65], [83, 34], [69, 54]] : [[73, 28], [58, 73], [87, 60]];
+  const impactCenter = ["var(--impact-x)", "var(--impact-y)"];
+  const centers = blue
+    ? [impactCenter, ["83%", "34%"], ["69%", "66%"]]
+    : [impactCenter, ["58%", "73%"], ["87%", "54%"]];
   for (const [wave, [x, y]] of centers.entries()) {
-    const delay = wave * 1.23 + .25;
-    addParticle("celebration-ring", { x: x + "%", y: y + "%", delay: delay + "s" });
+    const delay = impactTime + wave * 1.06;
+    addParticle("celebration-ring", { x, y, delay: delay + "s" });
     for (let index = 0; index < 32; index++) {
       const angle = Math.random() * Math.PI * 2;
       const distance = 14 + Math.random() * 42;
       const className = index < 26 ? "spark" : "celebration-fragment";
       addParticle(className, {
-        x: x + "%", y: y + "%", angle: angle * 180 / Math.PI + "deg",
+        x, y, angle: angle * 180 / Math.PI + "deg",
         dx: Math.cos(angle) * distance + "vw", dy: Math.sin(angle) * distance + "vh",
         size: (index < 26 ? 3 + Math.random() * 14 : 22 + Math.random() * 44) + "px",
         delay: delay + Math.random() * .35 + "s",

@@ -158,6 +158,11 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   --art-4k: url("./assets/time-machista-4k.webp");
 }
 
+.celebration[data-team="blue"] {
+  --scene-main: url("./assets/celebracao/bomba.webp");
+  --scene-flank: url("./assets/celebracao/metralhadora.webp");
+}
+
 .team--pink, .celebration[data-team="pink"] {
   --accent: var(--pink);
   --rgb: 255 108 185;
@@ -166,6 +171,11 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   --shadow: #140616;
   --art: url("./assets/time-feminista.webp?v=3");
   --art-4k: url("./assets/time-feminista-4k.webp");
+}
+
+.celebration[data-team="pink"] {
+  --scene-main: url("./assets/celebracao/maquiagem.webp");
+  --scene-flank: url("./assets/celebracao/acessorios.webp");
 }
 
 .team {
@@ -487,6 +497,8 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 }
 
 .celebration {
+  --impact-x: 71%;
+  --impact-y: 54%;
   position: fixed;
   inset: 0;
   z-index: 8;
@@ -500,7 +512,7 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   pointer-events: none;
 }
 
-.celebration-art, .celebration-lines, .celebration-atmosphere, .celebration-particles {
+.celebration-art, .celebration-lines, .celebration-atmosphere, .celebration-set, .celebration-particles {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -559,6 +571,168 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 .celebration[data-team="pink"] .celebration-atmosphere::after {
   animation-delay: .75s;
   opacity: .55;
+}
+
+.scene-prop, .scene-flank, .scene-cloud, .scene-impact {
+  position: absolute;
+  display: block;
+}
+
+.scene-prop, .scene-cloud, .scene-impact {
+  left: var(--impact-x);
+  top: var(--impact-y);
+}
+
+.scene-prop, .scene-flank {
+  filter: drop-shadow(0 1.4vmin 2vmin var(--shadow));
+}
+
+.scene-prop {
+  width: 33vmin;
+  aspect-ratio: 1;
+  background: var(--scene-main) center / contain no-repeat;
+  animation: bomb-arrival var(--impact-time) cubic-bezier(.23,.7,.33,1) both;
+}
+
+.scene-flank {
+  --turn: -11deg;
+  --mirror: 1;
+  --entry: 34vmin;
+  left: 76%;
+  top: 18%;
+  width: 40vmin;
+  aspect-ratio: 2.2;
+  background: var(--scene-flank) center / contain no-repeat;
+  animation: flank-entry 4.2s cubic-bezier(.16,.65,.28,1) .22s both;
+}
+
+.scene-flank--lower {
+  --turn: 12deg;
+  --mirror: -1;
+  --entry: 43vmin;
+  top: 80%;
+  left: 82%;
+  width: 43vmin;
+  animation-delay: .47s;
+}
+
+.scene-cloud {
+  width: 48vmin;
+  aspect-ratio: 1.12;
+  background:
+    radial-gradient(ellipse at 27% 62%, #627183e6 0 19%, #2a3448f2 28%, transparent 31%),
+    radial-gradient(ellipse at 52% 39%, #bd844b 0 18%, #3a3945 30%, transparent 34%),
+    radial-gradient(ellipse at 76% 59%, #c39168cc 0 15%, #41495af0 27%, transparent 32%),
+    radial-gradient(ellipse at 52% 65%, #372939 0 27%, #626470ac 37%, transparent 45%);
+  animation: plume-rise 2.85s ease-out var(--impact-time) both;
+}
+
+.scene-impact {
+  width: 52vmin;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 2vmin #ff853d88);
+  animation: impact-open 1.36s cubic-bezier(.12,.67,.3,1) var(--impact-time) both;
+}
+
+.scene-impact::before, .scene-impact::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.scene-impact::before {
+  background: radial-gradient(circle, #ffeec0 0 13%, #ffd15a 24%, #f6812c 51%, #ca3724 80%);
+  clip-path: polygon(50% 0, 56% 27%, 71% 8%, 69% 33%, 93% 16%, 80% 41%, 100% 43%, 80% 54%, 99% 73%, 70% 69%, 84% 92%, 60% 79%, 53% 100%, 44% 77%, 28% 97%, 30% 72%, 7% 88%, 21% 61%, 0 62%, 23% 46%, 3% 21%, 29% 33%, 27% 9%, 42% 28%);
+}
+
+.scene-impact::after {
+  inset: 17%;
+  background: radial-gradient(circle, #fffbe2 0 27%, #ffe27b 56%, #ffa32c);
+  clip-path: polygon(48% 0, 63% 29%, 91% 11%, 78% 41%, 100% 50%, 77% 62%, 91% 91%, 61% 76%, 50% 100%, 38% 75%, 10% 92%, 24% 66%, 0 52%, 26% 39%, 8% 8%, 37% 27%);
+}
+
+.celebration[data-team="pink"] .scene-prop {
+  width: 37vmin;
+  animation: compact-arrival 4.8s cubic-bezier(.21,.65,.28,1) both;
+}
+
+.celebration[data-team="pink"] .scene-flank--upper {
+  --entry: 28vmin;
+  --turn: 13deg;
+  top: 22%;
+  left: 87%;
+  width: 36vmin;
+  aspect-ratio: 1;
+}
+
+.celebration[data-team="pink"] .scene-flank--lower { display: none; }
+
+.celebration[data-team="pink"] .scene-cloud {
+  width: 57vmin;
+  background:
+    radial-gradient(ellipse at 22% 60%, #ff9bc8cb 0 10%, #bd3c8a91 25%, transparent 33%),
+    radial-gradient(ellipse at 48% 29%, #ffe5f4cf 0 8%, #fe89bad6 20%, #a5388555 35%, transparent 39%),
+    radial-gradient(ellipse at 72% 50%, #f8a7d8d9 0 14%, #d75da49e 29%, transparent 41%),
+    radial-gradient(ellipse at 52% 68%, #f184c6bf 0 15%, #8d2878b3 30%, transparent 47%);
+}
+
+.celebration[data-team="pink"] .scene-impact {
+  filter: drop-shadow(0 0 2vmin #ffb5dc98);
+  animation-name: glam-bloom;
+}
+
+.celebration[data-team="pink"] .scene-impact::before {
+  background: conic-gradient(from 48deg, #b12987, #ffd7f1 17%, #ff61be 25%, #b03bb7 40%, #ffd7f1 58%, #e34ea8 73%, #ffd7f1 90%, #b12987);
+  clip-path: polygon(50% 0, 59% 37%, 78% 16%, 69% 42%, 100% 50%, 69% 58%, 78% 84%, 59% 63%, 50% 100%, 41% 63%, 22% 84%, 31% 58%, 0 50%, 31% 42%, 22% 16%, 41% 37%);
+}
+
+.celebration[data-team="pink"] .scene-impact::after {
+  inset: 28%;
+  background: radial-gradient(circle, #fff6ff 0 15%, #ffe2f8 32%, #ff82d0 68%);
+  clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 65%, 50% 100%, 38% 65%, 0 50%, 38% 35%);
+}
+
+@keyframes flank-entry {
+  0% { opacity: 0; transform: translate(var(--entry), -50%) rotate(calc(var(--turn) + 12deg)) scaleX(var(--mirror)); }
+  17% { opacity: 1; transform: translate(-53%, -50%) rotate(var(--turn)) scaleX(var(--mirror)); }
+  61% { opacity: .94; transform: translate(-50%, -50%) rotate(calc(var(--turn) + 3deg)) scaleX(var(--mirror)); }
+  100% { opacity: 0; transform: translate(6vmin, -47%) rotate(calc(var(--turn) + 9deg)) scaleX(var(--mirror)); }
+}
+
+@keyframes bomb-arrival {
+  0% { opacity: 0; transform: translate(55%, -155%) rotate(68deg) scale(.32); }
+  50% { opacity: 1; transform: translate(-52%, -54%) rotate(-9deg) scale(1.07); }
+  66% { transform: translate(-50%, -50%) rotate(4deg) scale(.95); }
+  88% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg) scale(1.17); }
+}
+
+@keyframes compact-arrival {
+  0% { opacity: 0; transform: translate(-12%, 35%) rotate(48deg) scale(.18); }
+  22% { opacity: 1; transform: translate(-50%, -48%) rotate(-6deg) scale(1.06); }
+  33% { transform: translate(-50%, -49%) rotate(2deg); }
+  60% { opacity: 1; transform: translate(-49%, -29%) rotate(-9deg) scale(.95); }
+  100% { opacity: 0; transform: translate(-46%, -15%) rotate(-15deg) scale(.87); }
+}
+
+@keyframes impact-open {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(.08); }
+  15% { opacity: .96; }
+  38% { opacity: .89; transform: translate(-50%, -50%) rotate(6deg) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(12deg) scale(1.47); }
+}
+
+@keyframes glam-bloom {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-35deg) scale(.14); }
+  25% { opacity: .89; }
+  100% { opacity: 0; transform: translate(-50%, -54%) rotate(42deg) scale(1.37); }
+}
+
+@keyframes plume-rise {
+  0% { opacity: 0; transform: translate(-50%, -33%) scale(.1); }
+  29% { opacity: .84; }
+  58% { opacity: .64; }
+  100% { opacity: 0; transform: translate(-53%, -69%) scale(1.38); }
 }
 
 .celebration-copy {
@@ -629,7 +803,8 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   border-radius: 1px;
   background: var(--accent);
   box-shadow: 0 0 10px rgb(var(--rgb) / .75);
-  animation: spark-fly var(--duration) ease-out var(--delay) both;
+  opacity: 0;
+  animation: spark-fly var(--duration) ease-out var(--delay) forwards;
 }
 
 .celebration[data-team="blue"] .spark { width: calc(var(--size) * 3.5); height: calc(var(--size) * .48); }
@@ -687,7 +862,8 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   border: 3px solid var(--accent);
   border-radius: 50%;
   box-shadow: 0 0 30px rgb(var(--rgb) / .72), inset 0 0 28px rgb(var(--rgb) / .64);
-  animation: celebration-burst 1.3s ease-out var(--delay) both;
+  opacity: 0;
+  animation: celebration-burst 1.3s ease-out var(--delay) forwards;
 }
 
 .celebration[data-team="pink"] .celebration-ring {
@@ -720,7 +896,7 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   aspect-ratio: 1;
   background: radial-gradient(circle, #fff 0%, var(--accent) 8%, transparent 36%, rgb(var(--rgb) / .75) 40%, transparent 50%);
   opacity: 0;
-  animation: celebration-burst .85s ease-out .28s both;
+  animation: celebration-burst .85s ease-out .28s forwards;
 }
 
 .celebration[data-team="pink"] .celebration-particles::before {
@@ -744,9 +920,9 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 @keyframes cannon-recoil {
   0% { transform: scale(1.24) translateX(4%); filter: brightness(.68); }
   9% { transform: scale(1.05) translate(0); filter: brightness(1.14); }
-  13% { transform: scale(1.12) translate(1%, -.9%) rotate(-.35deg); }
   25% { transform: scale(1.07) translate(0); }
-  33% { transform: scale(1.12) translate(-1%, .6%) rotate(.45deg); }
+  28% { transform: scale(1.16) translate(1%, -1.2%) rotate(-.7deg); }
+  34% { transform: scale(1.08) translate(-.45%, .45%) rotate(.25deg); }
   50% { transform: scale(1.07) translate(0); }
   100% { transform: scale(1.19) translate(-1.1%, -.5%); }
 }
@@ -935,6 +1111,14 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   .shortcuts { gap: 8px 12px; }
   .shortcuts > span:first-child { display: none; }
   .celebration-art { background-position: center, center, 67% center; }
+  .celebration { --impact-x: 58%; --impact-y: 26%; }
+  .scene-prop { width: 44vmin; }
+  .scene-cloud, .scene-impact { width: 70vmin; }
+  .scene-flank { top: 10%; left: 49%; width: 63vmin; }
+  .scene-flank--lower { top: 76%; left: 67%; width: 66vmin; }
+  .celebration[data-team="pink"] .scene-prop { width: 49vmin; }
+  .celebration[data-team="pink"] .scene-flank--upper { top: 21%; left: 79%; width: 44vmin; }
+  .celebration[data-team="pink"] .scene-cloud { width: 73vmin; }
   .celebration-copy { width: 100%; margin: 0; align-self: end; background: radial-gradient(ellipse, #0008, transparent 75%); }
 }
 
@@ -953,5 +1137,5 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .team.scored .point-effect { opacity: 1; transform: translateX(4px); }
-  .celebration-particles, .celebration-lines, .celebration-atmosphere { display: none; }
+  .celebration-particles, .celebration-lines, .celebration-atmosphere, .celebration-set { display: none; }
 }
