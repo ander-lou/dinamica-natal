@@ -15,6 +15,8 @@ const resetDialog = document.querySelector("#reset-dialog");
 const celebration = document.querySelector("#celebration");
 const celebrationParticles = celebration.querySelector(".celebration-particles");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const celebrationDuration = 6000;
+celebration.style.setProperty("--scene-duration", celebrationDuration + "ms");
 
 const teams = {
   blue: {
@@ -22,21 +24,65 @@ const teams = {
     panel: document.querySelector("#blue-team"),
     score: document.querySelector("#blue-score"),
     reset: document.querySelector('[data-reset="blue"]'),
-    props: ["💥", "☄️", "💥", "🦖"],
+    audio: ["machista-guitarra", "machista-trex", "machista-disparo", "machista-zap"],
+    props: ["💥", "☄️", "🦖", "⚡", "💨", "💥", "🦴", "🦖"],
   },
   pink: {
     name: "Time Feminista",
     panel: document.querySelector("#pink-team"),
     score: document.querySelector("#pink-score"),
     reset: document.querySelector('[data-reset="pink"]'),
-    props: ["💄", "🪮", "💳", "💅"],
+    audio: ["feminista-baby", "feminista-poker-face", "feminista-american-boy"],
+    props: ["💄", "🪮", "💳", "💅", "💎", "💋", "🎀", "💄"],
   },
 };
 
 let timerTick;
 let celebrationTimeout;
 let celebrationTrigger;
+let playingClip;
 let teamToReset;
+
+for (const team of Object.values(teams)) {
+  team.clips = team.audio.map(name => {
+    const clip = new Audio();
+    clip.preload = "none";
+    clip.src = "./assets/audio/" + name + ".mp3";
+    return clip;
+  });
+  team.clipQueue = [];
+  preloadNextClip(team);
+}
+
+function preloadNextClip(team) {
+  if (team.clipQueue.length === 0) {
+    const clips = [...team.clips];
+    for (let index = clips.length - 1; index > 0; index--) {
+      const pick = Math.floor(Math.random() * (index + 1));
+      [clips[index], clips[pick]] = [clips[pick], clips[index]];
+    }
+    // Keep the last clip in one cycle from being the first in the next.
+    if (clips[0] === team.lastClip) clips.push(clips.shift());
+    team.clipQueue = clips;
+  }
+  team.clipQueue[0].preload = "auto";
+}
+
+function stopCelebrationAudio() {
+  if (!playingClip) return;
+  playingClip.pause();
+  playingClip.currentTime = 0;
+  playingClip = null;
+}
+
+function playCelebrationAudio(team) {
+  stopCelebrationAudio();
+  playingClip = team.clipQueue.shift();
+  team.lastClip = playingClip;
+  // Request playback in the scoring gesture, while browser audio is unlocked.
+  playingClip.play().catch(() => {});
+  preloadNextClip(team);
+}
 
 function readRound() {
   let saved;
@@ -106,48 +152,66 @@ function showCelebration(key, trigger) {
   celebration.querySelector(".celebration-team").textContent = teams[key].name;
   celebrationParticles.replaceChildren();
 
-  if (!reducedMotion.matches) {
-    const particles = document.createDocumentFragment();
-
-    for (let index = 0; index < 64; index++) {
-      const angle = Math.random() * Math.PI * 2;
-      const distance = 20 + Math.random() * 58;
-      const spark = document.createElement("span");
-      spark.className = "spark";
-      spark.style.setProperty("--x", (67 + Math.random() * 24) + "%");
-      spark.style.setProperty("--y", (31 + Math.random() * 42) + "%");
-      spark.style.setProperty("--angle", (angle * 180 / Math.PI) + "deg");
-      spark.style.setProperty("--dx", (Math.cos(angle) * distance) + "vw");
-      spark.style.setProperty("--dy", (Math.sin(angle) * distance) + "vh");
-      spark.style.setProperty("--size", (3 + Math.random() * 13) + "px");
-      spark.style.setProperty("--delay", Math.random() * 1.05 + "s");
-      spark.style.setProperty("--duration", (0.65 + Math.random() * 1.15) + "s");
-      particles.append(spark);
-    }
-
-    teams[key].props.forEach((symbol, index) => {
-      const prop = document.createElement("span");
-      prop.className = "celebration-prop";
-      prop.textContent = symbol;
-      prop.style.setProperty("--x", [52, 79, 66, 85][index] + "%");
-      prop.style.setProperty("--y", [24, 15, 66, 57][index] + "%");
-      prop.style.setProperty("--size", [7, 5, 6, 7][index] + "vw");
-      prop.style.setProperty("--delay", (0.13 + index * 0.27) + "s");
-      prop.style.setProperty("--angle", [-18, 18, -12, 22][index] + "deg");
-      prop.style.setProperty("--dx", [-12, 12, -9, 9][index] + "vw");
-      particles.append(prop);
-    });
-
-    celebrationParticles.append(particles);
-  }
+  if (!reducedMotion.matches) buildCelebrationEffects(key);
 
   void celebration.offsetWidth;
   celebration.hidden = false;
-  celebrationTimeout = setTimeout(hideCelebration, reducedMotion.matches ? 2200 : 3800);
+  playCelebrationAudio(teams[key]);
+  celebrationTimeout = setTimeout(hideCelebration, celebrationDuration);
+}
+
+function buildCelebrationEffects(key) {
+  const blue = key === "blue";
+  const particles = document.createDocumentFragment();
+  const addParticle = (className, styles, symbol = "") => {
+    const particle = document.createElement("span");
+    particle.className = className;
+    particle.textContent = symbol;
+    for (const [name, value] of Object.entries(styles)) particle.style.setProperty("--" + name, value);
+    particles.append(particle);
+  };
+
+  const centers = blue ? [[56, 65], [83, 34], [69, 54]] : [[73, 28], [58, 73], [87, 60]];
+  for (const [wave, [x, y]] of centers.entries()) {
+    const delay = wave * 1.23 + .25;
+    addParticle("celebration-ring", { x: x + "%", y: y + "%", delay: delay + "s" });
+    for (let index = 0; index < 26; index++) {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 14 + Math.random() * 42;
+      addParticle("spark", {
+        x: x + "%", y: y + "%", angle: angle * 180 / Math.PI + "deg",
+        dx: Math.cos(angle) * distance + "vw", dy: Math.sin(angle) * distance + "vh",
+        size: 3 + Math.random() * 14 + "px", delay: delay + Math.random() * .35 + "s",
+        duration: .8 + Math.random() * 1.25 + "s",
+      });
+    }
+  }
+
+  for (let index = 0; index < 22; index++) {
+    addParticle("celebration-trail", {
+      x: 5 + Math.random() * 91 + "%", y: 10 + Math.random() * 80 + "%",
+      angle: (blue ? -22 : Math.random() * 140 - 70) + "deg",
+      size: 5 + Math.random() * 12 + "px", delay: .3 + Math.random() * 3.3 + "s",
+      duration: 1.1 + Math.random() * 1.8 + "s",
+    });
+  }
+
+  teams[key].props.forEach((symbol, index) => {
+    addParticle("celebration-prop", {
+      x: [47, 84, 69, 86, 53, 83, 64, 77][index] + "%",
+      y: [14, 18, 62, 63, 76, 37, 24, 76][index] + "%",
+      size: [7, 5, 9, 7, 6, 8, 5, 7][index] + "vw",
+      delay: .35 + index * .4 + "s", angle: (index % 2 === 0 ? -18 : 22) + "deg",
+      dx: (index % 2 === 0 ? -10 : 8) + "vw",
+    }, symbol);
+  });
+
+  celebrationParticles.append(particles);
 }
 
 function hideCelebration() {
   clearTimeout(celebrationTimeout);
+  stopCelebrationAudio();
   const restoreFocus = celebration.contains(document.activeElement);
   celebration.hidden = true;
   celebrationParticles.replaceChildren();

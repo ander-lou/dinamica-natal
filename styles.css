@@ -494,11 +494,11 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   overflow: hidden;
   background: var(--shadow);
   color: var(--accent);
-  animation: celebration-in 3.8s both;
+  animation: celebration-in var(--scene-duration, 6s) both;
   pointer-events: none;
 }
 
-.celebration-art, .celebration-lines, .celebration-particles {
+.celebration-art, .celebration-lines, .celebration-atmosphere, .celebration-particles {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -509,13 +509,54 @@ dialog p { color: #d3c7de; line-height: 1.5; }
     linear-gradient(90deg, var(--shadow), transparent 69%),
     linear-gradient(0deg, var(--shadow), transparent 26%),
     var(--art) center 42% / cover;
-  animation: art-charge 3.7s cubic-bezier(.13,.69,.24,1) both;
+  animation: art-charge var(--scene-duration) cubic-bezier(.13,.69,.24,1) both;
+}
+
+.celebration[data-team="blue"] .celebration-art {
+  animation: cannon-recoil var(--scene-duration) both;
 }
 
 .celebration-lines {
   background: repeating-conic-gradient(from 10deg at 70% 50%, transparent 0 17deg, rgb(var(--rgb) / .18) 18deg 19deg, transparent 20deg 27deg);
   mask-image: radial-gradient(ellipse at 63% 50%, transparent 20%, #000 92%);
-  animation: line-charge 1.1s ease-out both;
+  animation: line-charge 2.5s ease-out both;
+}
+
+.celebration[data-team="pink"] .celebration-lines {
+  background: repeating-conic-gradient(from 30deg at 74% 48%, transparent 0 9deg, #ffcdf22e 10deg 11deg, transparent 12deg 24deg);
+  animation: runway-lights 5.4s ease-out both;
+}
+
+.celebration-atmosphere::before, .celebration-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.celebration[data-team="blue"] .celebration-atmosphere::before {
+  background:
+    radial-gradient(ellipse at 26% 86%, #5c8ec075, transparent 28%),
+    radial-gradient(ellipse at 65% 97%, #aac9eeb3, transparent 29%),
+    radial-gradient(ellipse at 96% 71%, #4e71a881, transparent 25%);
+  animation: smoke-roll 5.5s ease-out both;
+}
+
+.celebration[data-team="blue"] .celebration-atmosphere::after {
+  background: repeating-linear-gradient(166deg, transparent 0 31px, #57b5fc2c 33px, transparent 37px 63px);
+  mask-image: radial-gradient(ellipse at right, #000, transparent 70%);
+  animation: line-charge 1s ease-out .25s 2 alternate both;
+}
+
+.celebration[data-team="pink"] .celebration-atmosphere::before,
+.celebration[data-team="pink"] .celebration-atmosphere::after {
+  background: linear-gradient(112deg, transparent 32%, #fe69c54f 43%, #fff0ffb3 47%, #ff71e03d 49%, transparent 60%);
+  animation: gloss-sweep 2.3s ease-in-out 2 both;
+}
+
+.celebration[data-team="pink"] .celebration-atmosphere::after {
+  animation-delay: .75s;
+  opacity: .55;
 }
 
 .celebration-copy {
@@ -540,6 +581,22 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 .celebration-copy strong { color: #fff; font-size: clamp(11rem, min(25vw, 49vh), 26rem); line-height: .82; letter-spacing: -.075em; padding-right: .1em; }
 .celebration-caption { font-size: clamp(2.8rem, 8.5vw, 10rem); line-height: .9; }
 
+.celebration[data-team="blue"] .celebration-copy strong {
+  -webkit-text-stroke: 2px #d7edff;
+  text-shadow: 0 8px #1d54b4, 0 14px 30px #082352, 0 0 54px #437cf8bb;
+  animation: score-slam .85s cubic-bezier(.13,.75,.25,1) .22s both;
+}
+
+.celebration[data-team="pink"] .celebration-copy {
+  animation: runway-copy 1.1s cubic-bezier(.18,.8,.22,1) both;
+}
+
+.celebration[data-team="pink"] .celebration-copy strong {
+  -webkit-text-stroke: 2px #fff1fb;
+  text-shadow: 0 7px #b92b79, 0 13px 26px #45062a, 0 0 46px #ff6fb9e0;
+  animation: score-slam 1s cubic-bezier(.2,.65,.28,1) .32s both;
+}
+
 .celebration-skip {
   position: absolute;
   pointer-events: auto;
@@ -558,7 +615,7 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 .celebration-skip span { margin-left: 5px; color: var(--accent); }
 .celebration-skip:hover { background: var(--panel); }
 
-.spark, .celebration-prop {
+.spark, .celebration-prop, .celebration-ring, .celebration-trail {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -575,6 +632,36 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 
 .celebration[data-team="blue"] .spark { width: calc(var(--size) * 3.5); height: calc(var(--size) * .48); }
 .celebration[data-team="pink"] .spark { clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); }
+
+.celebration-ring {
+  width: clamp(90px, 21vw, 420px);
+  aspect-ratio: 1;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 30px rgb(var(--rgb) / .72), inset 0 0 28px rgb(var(--rgb) / .64);
+  animation: celebration-burst 1.3s ease-out var(--delay) both;
+}
+
+.celebration[data-team="pink"] .celebration-ring {
+  border-style: dotted;
+  border-width: 6px;
+  animation-name: glitter-ring;
+}
+
+.celebration-trail {
+  width: calc(var(--size) * 6);
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #7ecaef, white);
+  box-shadow: 0 0 10px #78bfff80;
+  animation: round-tracer var(--duration) ease-out var(--delay) both;
+}
+
+.celebration[data-team="pink"] .celebration-trail {
+  width: var(--size);
+  height: calc(var(--size) * 1.8);
+  background: linear-gradient(140deg, #fff6fd, #f65cc4 55%, #9461ef);
+  animation: ribbon-fall var(--duration) ease-out var(--delay) both;
+}
 
 .celebration-particles::before {
   content: "";
@@ -601,6 +688,8 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   animation: prop-fly 2.2s cubic-bezier(.14,.65,.27,1) var(--delay) both;
 }
 
+.celebration[data-team="pink"] .celebration-prop { animation-name: accessory-twirl; }
+
 @keyframes celebration-in {
   0%, 100% { opacity: 0; }
   6%, 87% { opacity: 1; }
@@ -610,6 +699,35 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   0% { transform: scale(1.36) translateX(3%); filter: brightness(.55) saturate(1.35); }
   18% { transform: scale(1.045); filter: brightness(1.11) saturate(1.22); }
   100% { transform: scale(1.13) translateX(-1%); }
+}
+
+@keyframes cannon-recoil {
+  0% { transform: scale(1.24) translateX(4%); filter: brightness(.68); }
+  9% { transform: scale(1.05) translate(0); filter: brightness(1.14); }
+  13% { transform: scale(1.12) translate(1%, -.9%) rotate(-.35deg); }
+  25% { transform: scale(1.07) translate(0); }
+  33% { transform: scale(1.12) translate(-1%, .6%) rotate(.45deg); }
+  50% { transform: scale(1.07) translate(0); }
+  100% { transform: scale(1.19) translate(-1.1%, -.5%); }
+}
+
+@keyframes smoke-roll {
+  0% { opacity: 0; transform: translate(7%, 18%) scale(.82); }
+  26% { opacity: .85; }
+  62% { opacity: .55; }
+  100% { opacity: 0; transform: translate(-12%, -12%) scale(1.23); }
+}
+
+@keyframes runway-lights {
+  0% { opacity: 0; transform: rotate(-14deg) scale(.85); }
+  28% { opacity: .9; }
+  100% { opacity: .45; transform: rotate(14deg) scale(1.3); }
+}
+
+@keyframes gloss-sweep {
+  0% { opacity: 0; transform: translateX(-88%); }
+  48% { opacity: .8; }
+  100% { opacity: 0; transform: translateX(80%); }
 }
 
 @keyframes line-charge {
@@ -624,6 +742,19 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   100% { transform: none; }
 }
 
+@keyframes runway-copy {
+  0% { opacity: 0; transform: translateY(17%) rotate(-5deg) scale(.84); }
+  67% { transform: translateY(-2%) rotate(1deg) scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes score-slam {
+  0% { opacity: 0; transform: scale(1.45) rotate(-9deg); }
+  55% { opacity: 1; transform: scale(.92) rotate(2deg); }
+  80% { transform: scale(1.07) rotate(-1deg); }
+  100% { transform: none; }
+}
+
 @keyframes spark-fly {
   from { opacity: 1; transform: rotate(var(--angle)) scale(.6); }
   to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--angle)) scale(.25); }
@@ -634,11 +765,37 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
 }
 
+@keyframes glitter-ring {
+  0% { opacity: .9; transform: translate(-50%, -50%) scale(.24) rotate(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(75deg); }
+}
+
+@keyframes round-tracer {
+  0% { opacity: 0; transform: translate(24vw, -7vh) rotate(var(--angle)) scaleX(.15); }
+  18% { opacity: .9; }
+  64% { opacity: .5; }
+  100% { opacity: 0; transform: translate(-35vw, 15vh) rotate(var(--angle)) scaleX(1.7); }
+}
+
+@keyframes ribbon-fall {
+  0% { opacity: 0; transform: translate(-6vw, -24vh) rotate(var(--angle)) scale(.35); }
+  22% { opacity: 1; }
+  76% { opacity: .65; }
+  100% { opacity: 0; transform: translate(9vw, 36vh) rotate(calc(var(--angle) + 350deg)) scale(1); }
+}
+
 @keyframes prop-fly {
   0% { opacity: 0; transform: translate(0, 95px) rotate(-40deg) scale(.35); }
   28% { opacity: 1; transform: translate(0, 0) rotate(var(--angle)) scale(1.08); }
   72% { opacity: 1; }
   to { opacity: 0; transform: translate(var(--dx), -120px) rotate(var(--angle)) scale(.88); }
+}
+
+@keyframes accessory-twirl {
+  0% { opacity: 0; transform: translate(-35px, 80px) rotate(-140deg) scale(.2); }
+  42% { opacity: 1; transform: translate(0, 0) rotate(var(--angle)) scale(1.14); }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -80px) rotate(120deg) scale(.65); }
 }
 
 @media (max-height: 770px) and (min-width: 701px) {
@@ -716,5 +873,5 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .team.scored .point-effect { opacity: 1; transform: translateX(4px); }
-  .celebration-particles, .celebration-lines { display: none; }
+  .celebration-particles, .celebration-lines, .celebration-atmosphere { display: none; }
 }
