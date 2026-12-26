@@ -1375,3 +1375,89 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   .team.scored .point-effect { opacity: 1; transform: translateX(4px); }
   .celebration-particles, .celebration-lines, .celebration-atmosphere, .celebration-set { display: none; }
 }
+
+.timer-stage[open] {
+  --timer-accent: #d9beff;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(10px, 2.3vmin, 42px);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at center, #2c1d47, #100d1b 59%, #0b0911);
+  color: #fff;
+}
+
+.timer-stage[data-state="urgent"] { --timer-accent: #ffb58b; }
+.timer-stage[data-state="paused"] { --timer-accent: #ffe4aa; }
+.timer-stage h2 { font: 800 clamp(1.4rem, 5vmin, 7rem)/1 var(--display); text-transform: uppercase; }
+
+.timer-ring {
+  display: grid;
+  place-items: center;
+  width: min(70vmin, 92vw, 68dvh);
+  aspect-ratio: 1;
+  padding: clamp(8px, 1.7vmin, 34px);
+  border-radius: 50%;
+  background: conic-gradient(var(--timer-accent) var(--remaining, 100%), #49395e 0);
+  box-shadow: 0 0 5vmin #a36fee40;
+}
+
+.timer-ring-face {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 1vmin;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 32%, #241a39, #100d1b 75%);
+}
+
+.timer-stage-digits {
+  font: 900 clamp(3rem, 20vmin, 28rem)/.9 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--timer-accent);
+}
+
+.timer-stage .timer-stage-status {
+  margin: 0;
+  color: #ede1ff;
+  font-size: clamp(.85rem, 2.4vmin, 3rem);
+  font-weight: 700;
+}
+
+.timer-stage-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1.3vmin, 24px); }
+.timer-stage-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  min-height: clamp(44px, 6.7vmin, 150px);
+  padding: 0 clamp(8px, 2vmin, 45px);
+  border: 1px solid #85709e;
+  border-radius: clamp(8px, 1.2vmin, 24px);
+  background: #261d36;
+  color: #fff;
+  font: 800 clamp(.8rem, 2.65vmin, 3.6rem)/1.1 var(--body);
+}
+.timer-stage-actions button:hover { background: #423057; }
+.timer-stage-actions .timer-stage-toggle { background: var(--timer-accent); color: #1c1229; border-color: transparent; }
+.timer-stage-actions .timer-stage-toggle:hover { background: #ead7ff; }
+.timer-stage-actions .icon { width: clamp(13px, 2.5vmin, 55px); height: clamp(13px, 2.5vmin, 55px); }
+#timer-expand { min-width: 38px; }
+@media (max-width: 700px) {
+  #timer .timer-actions { grid-column: 1; gap: 4px; flex-wrap: wrap; }
+  #timer-expand, #timer-reset { min-width: 34px; }
+  #timer .timer-toggle { min-width: 67px; }
+  #timer .timer-toggle .icon { display: none; }
+}

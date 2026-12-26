@@ -10,6 +10,12 @@ const timerStatus = document.querySelector("#timer-status");
 const timerProgress = document.querySelector("#timer-progress");
 const timerToggle = document.querySelector("#timer-toggle");
 const timerReset = document.querySelector("#timer-reset");
+const timerExpand = document.querySelector("#timer-expand");
+const timerStage = document.querySelector("#timer-stage");
+const timerRing = timerStage.querySelector(".timer-ring");
+const timerStageDigits = timerStage.querySelector(".timer-stage-digits");
+const timerStageStatus = timerStage.querySelector(".timer-stage-status");
+const timerStageToggle = timerStage.querySelector(".timer-stage-toggle");
 const fullscreen = document.querySelector("#fullscreen");
 const resetDialog = document.querySelector("#reset-dialog");
 const celebration = document.querySelector("#celebration");
@@ -273,7 +279,7 @@ function hideCelebration() {
 }
 
 function showNextMilestone() {
-  if (currentMilestone || resetDialog.open || !celebration.hidden) return;
+  if (currentMilestone || resetDialog.open || timerStage.open || !celebration.hidden) return;
   const entry = milestoneQueue.shift();
   if (!entry) return;
 
@@ -441,6 +447,18 @@ function renderTimer() {
   }
 
   timerReset.disabled = !running && state === "ready";
+  timerExpand.hidden = !running && state !== "paused";
+  if (timerStage.open && remaining === 0) timerStage.close();
+  if (timerStage.open) {
+    timerStage.dataset.state = state;
+    timerRing.style.setProperty("--remaining", (remaining / roundDuration * 100) + "%");
+    if (timerStageDigits.textContent !== digits) timerStageDigits.textContent = digits;
+    if (timerStageToggle.querySelector("span").textContent !== buttonLabel) {
+      timerStageToggle.querySelector("span").textContent = buttonLabel;
+      timerStageToggle.querySelector("use").setAttribute("href", running ? "#icon-pause" : "#icon-play");
+    }
+    if (timerStageStatus.textContent !== timerStatus.textContent) timerStageStatus.textContent = timerStatus.textContent;
+  }
   if (running) timerTick = setTimeout(renderTimer, 85);
 }
 
@@ -454,6 +472,7 @@ function toggleTimer() {
     round.clock.remaining = remaining || roundDuration;
     round.clock.deadline = Date.now() + round.clock.remaining;
     announcement.textContent = "Cronômetro em contagem.";
+    if (!timerStage.open) timerStage.showModal();
   }
   saveRound();
   renderTimer();
@@ -548,6 +567,24 @@ resetDialog.addEventListener("close", () => {
 
 timerToggle.addEventListener("click", toggleTimer);
 timerReset.addEventListener("click", resetTimer);
+timerExpand.addEventListener("click", () => {
+  timerStage.showModal();
+  renderTimer();
+});
+timerStageToggle.addEventListener("click", toggleTimer);
+timerStage.querySelector(".timer-stage-reset").addEventListener("click", () => {
+  round.clock.remaining = roundDuration;
+  round.clock.deadline = Date.now() + roundDuration;
+  saveRound();
+  renderTimer();
+  announcement.textContent = "Cronômetro reiniciado em um minuto.";
+});
+timerStage.querySelector(".timer-stage-minimize").addEventListener("click", () => timerStage.close());
+timerStage.addEventListener("close", () => {
+  if (timerStage.open) return;
+  (timerExpand.hidden ? timerToggle : timerExpand).focus({ preventScroll: true });
+  showNextMilestone();
+});
 document.addEventListener("visibilitychange", renderTimer);
 window.addEventListener("pageshow", renderTimer);
 renderTimer();
@@ -567,6 +604,7 @@ const shortcuts = {
 document.addEventListener("keydown", event => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || resetDialog.open || milestoneDialog.open) return;
   const key = event.key.toLowerCase();
+  if (timerStage.open && key !== "f") return;
 
   if (key === "escape" && !celebration.hidden) {
     event.preventDefault();

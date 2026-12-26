@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=9">
   <script src="./assets/marcos/ondas.js?v=7" defer></script>
-  <script src="./app.js?v=7" defer></script>
+  <script src="./app.js?v=9" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -111,6 +111,7 @@
         <div class="timer-track" aria-hidden="true"><div id="timer-progress"></div></div>
       </div>
       <div class="timer-actions">
+        <button type="button" class="timer-reset" id="timer-expand" aria-label="Ampliar cronômetro" title="Ampliar cronômetro" hidden><svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg></button>
         <button type="button" class="timer-reset" id="timer-reset" aria-label="Reiniciar cronômetro" title="Voltar para 01:00" disabled><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></button>
         <button type="button" class="timer-toggle" id="timer-toggle" title="Iniciar ou pausar (Espaço)">
           <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span>Iniciar</span>
@@ -141,6 +142,21 @@
       <span><kbd>Espaço</kbd> Cronômetro</span>
     </footer>
   </main>
+
+  <dialog class="timer-stage" id="timer-stage" aria-labelledby="timer-stage-title">
+    <h2 id="timer-stage-title">Tempo de resposta</h2>
+    <div class="timer-ring">
+      <div class="timer-ring-face">
+        <div class="timer-stage-digits" role="timer">01:00</div>
+        <p class="timer-stage-status">Em contagem</p>
+      </div>
+    </div>
+    <div class="timer-stage-actions">
+      <button type="button" class="timer-stage-toggle" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg><span>Pausar</span></button>
+      <button type="button" class="timer-stage-reset"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>Reiniciar</button>
+      <button type="button" class="timer-stage-minimize"><svg class="icon" aria-hidden="true"><use href="#icon-collapse"/></svg>Minimizar</button>
+    </div>
+  </dialog>
 
   <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
     <form method="dialog">
