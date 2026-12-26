@@ -20,6 +20,7 @@ const milestoneOpen = milestoneDialog.querySelector(".milestone-open");
 const milestoneTitle = milestoneDialog.querySelector("#milestone-title");
 const milestoneRecipient = milestoneDialog.querySelector("#milestone-recipient");
 const milestoneMessage = milestoneDialog.querySelector("#milestone-message");
+const milestoneTeaser = milestoneDialog.querySelector("#milestone-teaser");
 const milestoneListen = milestoneDialog.querySelector(".milestone-listen");
 const milestonePortrait = milestoneListen.querySelector(".milestone-portrait");
 const milestonePhoto = milestonePortrait.querySelector("img");
@@ -60,9 +61,14 @@ const milestoneMessages = {
     30: { text: "Trinta pontos, Time Machista! Reúnam a equipe. Esse último recado é de vocês.", file: "machista-30", media: "audio" },
   },
   pink: {
-    10: { text: "Time Feminista, os primeiros dez pontos são de vocês! Essa é a primeira mensagem pra comemorar a marca." },
-    20: { text: "Vinte pontos, Time Feminista! A equipe tem uma mensagem em vídeo pra abrir agora.", file: "feminista-20", media: "video" },
-    30: { text: "Time Feminista, trinta pontos! Chamem a equipe toda e comemorem essa marca juntas." },
+    10: {
+      teaser: "Uma convidada muito especial veio de longe para mandar um recado pra vocês. Quem será?",
+      text: "Uma visita de longe para comemorar os primeiros dez pontos do Time Feminista.",
+      file: "feminista-10",
+      media: "video",
+    },
+    20: { text: "Vinte pontos, Time Feminista! Esse recado é pra equipe toda.", file: "feminista-20", media: "audio" },
+    30: { text: "Time Feminista, trinta pontos! Chamem a equipe toda e comemorem essa marca juntas.", file: "feminista-30", media: "video" },
   },
 };
 
@@ -276,9 +282,12 @@ function showNextMilestone() {
   const message = milestoneMessages[key][mark];
   milestoneDialog.dataset.team = key;
   milestoneDialog.dataset.stage = "notice";
-  milestoneDialog.setAttribute("aria-describedby", "milestone-recipient");
+  delete milestoneDialog.dataset.layout;
+  milestoneDialog.setAttribute("aria-describedby", message.teaser ? "milestone-recipient milestone-teaser" : "milestone-recipient");
   milestoneRecipient.textContent = teams[key].name + " · " + mark + " pontos";
   milestoneTitle.textContent = "Chegou uma mensagem!";
+  milestoneTeaser.textContent = message.teaser || "";
+  milestoneTeaser.hidden = !message.teaser;
   milestoneMessage.hidden = true;
   milestoneListen.hidden = true;
   milestoneVideo.hidden = true;
@@ -297,30 +306,33 @@ function openMilestoneMessage() {
   const { key, mark } = entry;
   const message = milestoneMessages[key][mark];
   const mediaPath = "./assets/marcos/" + message.file;
+  const poster = mediaPath + ".webp?v=7";
 
   milestoneDialog.dataset.stage = "message";
+  milestoneDialog.dataset.layout = message.media || "text";
   milestoneDialog.setAttribute("aria-describedby", "milestone-message");
   milestoneRecipient.textContent = "Mensagem para o " + teams[key].name;
   milestoneTitle.textContent = mark + " pontos";
   milestoneMessage.textContent = message.text;
   milestoneMessage.hidden = false;
+  milestoneTeaser.hidden = true;
   milestoneOpen.hidden = true;
   milestoneListen.hidden = message.media !== "audio";
   milestoneVideo.hidden = message.media !== "video";
 
   if (message.media === "audio") {
-    milestonePhoto.src = mediaPath + ".webp";
+    milestonePhoto.src = poster;
     milestonePortrait.style.setProperty("--portrait", 'url("' + milestonePhoto.src + '")');
     milestonePhoto.hidden = false;
     milestoneAudio.src = mediaPath + ".mp3";
     milestonePlayer = milestoneAudio;
   } else if (message.media === "video") {
-    milestoneVideo.poster = mediaPath + ".webp";
+    milestoneVideo.poster = poster;
     milestoneVideo.src = mediaPath + ".mp4";
     milestonePlayer = milestoneVideo;
   }
 
-  milestoneTitle.focus({ preventScroll: true });
+  (milestonePlayer || milestoneTitle).focus({ preventScroll: true });
   if (milestonePlayer === milestoneAudio) drawWaveform();
   if (milestonePlayer) {
     milestonePlayer.play().catch(error => {

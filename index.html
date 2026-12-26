@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=6">
-  <script src="./assets/marcos/ondas.js?v=5" defer></script>
-  <script src="./app.js?v=6" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script src="./assets/marcos/ondas.js?v=7" defer></script>
+  <script src="./app.js?v=7" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -154,17 +154,7 @@
   </dialog>
 
   <dialog class="milestone-dialog" id="milestone-dialog" aria-labelledby="milestone-title" aria-describedby="milestone-message">
-    <header class="milestone-header">
-      <div>
-        <p class="milestone-recipient"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg><span id="milestone-recipient"></span></p>
-        <h2 id="milestone-title" tabindex="-1"></h2>
-      </div>
-      <button type="button" class="milestone-close">Fechar <span aria-hidden="true">×</span></button>
-    </header>
-    <button type="button" class="milestone-open" autofocus hidden>
-      <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span></span>
-    </button>
-    <p class="milestone-message" id="milestone-message" hidden></p>
+    <button type="button" class="milestone-close">Fechar <span aria-hidden="true">×</span></button>
     <div class="milestone-listen" hidden>
       <div class="milestone-portrait">
         <img alt="" hidden>
@@ -174,6 +164,15 @@
     </div>
     <video class="milestone-video" controls playsinline preload="none" aria-label="Vídeo da mensagem especial" hidden></video>
     <p class="milestone-status" role="status" hidden></p>
+    <header class="milestone-header">
+      <p class="milestone-recipient"><svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg><span id="milestone-recipient"></span></p>
+      <h2 id="milestone-title" tabindex="-1"></h2>
+    </header>
+    <p class="milestone-teaser" id="milestone-teaser" hidden></p>
+    <button type="button" class="milestone-open" autofocus hidden>
+      <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span></span>
+    </button>
+    <p class="milestone-message" id="milestone-message" hidden></p>
   </dialog>
 
   <div class="celebration" id="celebration" hidden>
