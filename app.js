@@ -16,6 +16,10 @@ const celebration = document.querySelector("#celebration");
 const celebrationParticles = celebration.querySelector(".celebration-particles");
 const milestoneDialog = document.querySelector("#milestone-dialog");
 const milestoneButtons = [...document.querySelectorAll("[data-milestone]")];
+const milestoneOpen = milestoneDialog.querySelector(".milestone-open");
+const milestoneTitle = milestoneDialog.querySelector("#milestone-title");
+const milestoneRecipient = milestoneDialog.querySelector("#milestone-recipient");
+const milestoneMessage = milestoneDialog.querySelector("#milestone-message");
 const milestoneListen = milestoneDialog.querySelector(".milestone-listen");
 const milestonePortrait = milestoneListen.querySelector(".milestone-portrait");
 const milestonePhoto = milestonePortrait.querySelector("img");
@@ -270,12 +274,37 @@ function showNextMilestone() {
   currentMilestone = entry;
   const { key, mark } = entry;
   const message = milestoneMessages[key][mark];
-  const mediaPath = "./assets/marcos/" + message.file;
   milestoneDialog.dataset.team = key;
-  milestoneDialog.querySelector("#milestone-recipient").textContent = "Mensagem para o " + teams[key].name;
-  milestoneDialog.querySelector("#milestone-title").textContent = mark + " pontos";
-  milestoneDialog.querySelector("#milestone-message").textContent = message.text;
+  milestoneDialog.dataset.stage = "notice";
+  milestoneDialog.setAttribute("aria-describedby", "milestone-recipient");
+  milestoneRecipient.textContent = teams[key].name + " · " + mark + " pontos";
+  milestoneTitle.textContent = "Chegou uma mensagem!";
+  milestoneMessage.hidden = true;
+  milestoneListen.hidden = true;
+  milestoneVideo.hidden = true;
   milestoneStatus.hidden = true;
+  const action = message.media === "audio" ? "Ouvir mensagem" : message.media === "video" ? "Assistir à mensagem" : "Ler mensagem";
+  milestoneOpen.querySelector("span").textContent = action;
+  milestoneOpen.querySelector("use").setAttribute("href", message.media ? "#icon-play" : "#icon-mail");
+  milestoneOpen.hidden = false;
+  milestoneDialog.showModal();
+  milestoneOpen.focus({ preventScroll: true });
+}
+
+function openMilestoneMessage() {
+  if (!milestoneDialog.open || !currentMilestone || milestoneOpen.hidden) return;
+  const entry = currentMilestone;
+  const { key, mark } = entry;
+  const message = milestoneMessages[key][mark];
+  const mediaPath = "./assets/marcos/" + message.file;
+
+  milestoneDialog.dataset.stage = "message";
+  milestoneDialog.setAttribute("aria-describedby", "milestone-message");
+  milestoneRecipient.textContent = "Mensagem para o " + teams[key].name;
+  milestoneTitle.textContent = mark + " pontos";
+  milestoneMessage.textContent = message.text;
+  milestoneMessage.hidden = false;
+  milestoneOpen.hidden = true;
   milestoneListen.hidden = message.media !== "audio";
   milestoneVideo.hidden = message.media !== "video";
 
@@ -291,7 +320,7 @@ function showNextMilestone() {
     milestonePlayer = milestoneVideo;
   }
 
-  milestoneDialog.showModal();
+  milestoneTitle.focus({ preventScroll: true });
   if (milestonePlayer === milestoneAudio) drawWaveform();
   if (milestonePlayer) {
     milestonePlayer.play().catch(error => {
@@ -477,6 +506,7 @@ for (const button of milestoneButtons) {
 }
 
 milestoneDialog.querySelector(".milestone-close").addEventListener("click", () => milestoneDialog.close());
+milestoneOpen.addEventListener("click", openMilestoneMessage);
 milestoneDialog.addEventListener("close", closeMilestone);
 for (const event of ["playing", "pause", "ended", "seeked", "volumechange"]) {
   milestoneAudio.addEventListener(event, drawWaveform);

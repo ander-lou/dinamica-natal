@@ -15,6 +15,6 @@ O cronômetro começa em 60 segundos. O placar e o cronômetro são guardados no
 
 A celebração de +3 dura seis segundos e sorteia um áudio da equipe. Os trechos usados pelo site ficam em `assets/audio/`. **Esc** pula a celebração e interrompe o áudio.
 
-As mensagens de 10, 20 e 30 pontos abrem quando o time chega ao marco ou passa dele. Em jogadas de +3, a mensagem abre depois da celebração. Os botões em **Mensagens especiais** permitem abrir de novo os marcos liberados na partida.
+O aviso de mensagem chega quando o time atinge ou passa de 10, 20 ou 30 pontos. Em jogadas de +3, o aviso vem depois da celebração. A mensagem só é revelada ao clicar no botão do aviso. Os botões em **Mensagens especiais** permitem reabrir os marcos liberados.
 
 As mídias das mensagens ficam em `assets/marcos/`. Cada foto de uma mensagem em áudio acompanha o player e a forma de onda calculada a partir da faixa.

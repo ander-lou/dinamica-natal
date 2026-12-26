@@ -543,6 +543,10 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 
 .milestone-dialog::backdrop { background: #08060ae3; }
 
+.milestone-dialog[data-stage="notice"] {
+  width: min(calc(100% - 26px), clamp(570px, 35vw, 1200px));
+}
+
 .milestone-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .milestone-header .milestone-recipient {
   display: flex;
@@ -562,6 +566,29 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   color: #fff;
   text-shadow: 0 0 24px rgb(var(--message-rgb) / .28);
 }
+.milestone-dialog[data-stage="notice"] h2 {
+  font-size: clamp(2rem, 4.5vw, 7rem);
+  line-height: 1;
+}
+
+.milestone-open {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: max(46px, 3.7vh);
+  margin-top: clamp(18px, 2.2vh, 40px);
+  padding: 0 clamp(12px, 1vw, 32px);
+  border: 1px solid var(--message-accent);
+  border-radius: 9px;
+  background: var(--message-accent);
+  color: #16111e;
+  font-size: clamp(.94rem, .99vw, 1.9rem);
+  font-weight: 800;
+}
+
+.milestone-open:hover { background: color-mix(in srgb, var(--message-accent) 76%, white); }
+
 .milestone-close {
   display: inline-flex;
   align-items: center;
