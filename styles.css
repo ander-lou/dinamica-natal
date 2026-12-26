@@ -154,7 +154,8 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   --ink: #07172f;
   --panel: #0b1830;
   --shadow: #040a18;
-  --art: url("./assets/time-machista.webp");
+  --art: url("./assets/time-machista.webp?v=3");
+  --art-4k: url("./assets/time-machista-4k.webp");
 }
 
 .team--pink, .celebration[data-team="pink"] {
@@ -163,7 +164,8 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   --ink: #340822;
   --panel: #2b122a;
   --shadow: #140616;
-  --art: url("./assets/time-feminista.webp");
+  --art: url("./assets/time-feminista.webp?v=3");
+  --art-4k: url("./assets/time-feminista-4k.webp");
 }
 
 .team {
@@ -199,7 +201,7 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
   background-image:
     linear-gradient(0deg, var(--shadow) 0%, transparent 33%),
     linear-gradient(90deg, var(--shadow) 0%, transparent 70%),
-    var(--art);
+    var(--team-image, var(--art));
   background-size: cover;
   background-position: center, center, center 43%;
   transition: filter .25s ease;
@@ -508,7 +510,7 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   background:
     linear-gradient(90deg, var(--shadow), transparent 69%),
     linear-gradient(0deg, var(--shadow), transparent 26%),
-    var(--art) center 42% / cover;
+    var(--celebration-image, var(--art)) center / cover;
   animation: art-charge var(--scene-duration) cubic-bezier(.13,.69,.24,1) both;
 }
 
@@ -615,7 +617,7 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 .celebration-skip span { margin-left: 5px; color: var(--accent); }
 .celebration-skip:hover { background: var(--panel); }
 
-.spark, .celebration-prop, .celebration-ring, .celebration-trail {
+.spark, .celebration-fragment, .celebration-accent, .celebration-ring, .celebration-trail {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -632,6 +634,52 @@ dialog p { color: #d3c7de; line-height: 1.5; }
 
 .celebration[data-team="blue"] .spark { width: calc(var(--size) * 3.5); height: calc(var(--size) * .48); }
 .celebration[data-team="pink"] .spark { clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); }
+
+.celebration-fragment {
+  width: var(--size);
+  height: var(--size);
+  background: conic-gradient(from 130deg at 37% 38%, #071c4a, #2c70bd 32%, #a9e9ff 54%, #367aca 68%, #071c4a);
+  clip-path: polygon(5% 15%, 83% 0, 100% 45%, 75% 91%, 34% 100%, 40% 70%);
+  animation: fragment-throw var(--duration) cubic-bezier(.11,.58,.31,1) var(--delay) both;
+}
+
+.celebration[data-team="pink"] .celebration-fragment {
+  clip-path: polygon(18% 15%, 57% 0, 86% 18%, 100% 42%, 49% 100%, 0 38%);
+  background: conic-gradient(from -22deg at 48% 39%, #ffe6fa, #b94896 14%, #ff97d5 24%, #511255 37%, #e56ec8 57%, #fff5ff 78%, #a43b94 96%, #ffe6fa);
+}
+
+.celebration-accent {
+  width: calc(var(--size) * 2.3);
+  height: var(--size);
+  transform-origin: left center;
+  animation: accent-appear 1.3s ease-out var(--delay) both;
+}
+
+.celebration-accent::before,
+.celebration-accent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #baf3ff, #347eed 69%, transparent);
+  clip-path: polygon(0 44%, 35% 25%, 45% 50%, 71% 13%, 68% 43%, 100% 20%, 63% 72%, 61% 48%, 40% 82%, 30% 55%);
+}
+
+.celebration-accent::after { transform: translate(12%, 31%) scale(.83); opacity: .48; }
+
+.celebration[data-team="pink"] .celebration-accent {
+  width: calc(var(--size) * 1.45);
+  height: calc(var(--size) * 1.45);
+  transform-origin: center;
+  filter: drop-shadow(0 0 15px #ffb6ed);
+}
+
+.celebration[data-team="pink"] .celebration-accent::before,
+.celebration[data-team="pink"] .celebration-accent::after {
+  background: radial-gradient(circle, white 3%, #ffd6fd 28%, #ff56b5 73%);
+  clip-path: polygon(50% 0, 58% 35%, 71% 29%, 65% 42%, 100% 50%, 65% 58%, 71% 71%, 58% 65%, 50% 100%, 42% 65%, 29% 71%, 35% 58%, 0 50%, 35% 42%, 29% 29%, 42% 35%);
+}
+
+.celebration[data-team="pink"] .celebration-accent::after { transform: translate(52%, 37%) scale(.38); opacity: .8; }
 
 .celebration-ring {
   width: clamp(90px, 21vw, 420px);
@@ -681,14 +729,6 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   background: radial-gradient(circle, #fff 0%, #ffd7ed 6%, transparent 43%);
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
 }
-
-.celebration-prop {
-  font-size: clamp(2.5rem, var(--size), 8rem);
-  filter: drop-shadow(0 8px 12px var(--shadow));
-  animation: prop-fly 2.2s cubic-bezier(.14,.65,.27,1) var(--delay) both;
-}
-
-.celebration[data-team="pink"] .celebration-prop { animation-name: accessory-twirl; }
 
 @keyframes celebration-in {
   0%, 100% { opacity: 0; }
@@ -784,18 +824,58 @@ dialog p { color: #d3c7de; line-height: 1.5; }
   100% { opacity: 0; transform: translate(9vw, 36vh) rotate(calc(var(--angle) + 350deg)) scale(1); }
 }
 
-@keyframes prop-fly {
-  0% { opacity: 0; transform: translate(0, 95px) rotate(-40deg) scale(.35); }
-  28% { opacity: 1; transform: translate(0, 0) rotate(var(--angle)) scale(1.08); }
-  72% { opacity: 1; }
-  to { opacity: 0; transform: translate(var(--dx), -120px) rotate(var(--angle)) scale(.88); }
+@keyframes fragment-throw {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) scale(.1); }
+  23% { opacity: 1; }
+  77% { opacity: .72; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(calc(var(--angle) + 190deg)) scale(.33); }
 }
 
-@keyframes accessory-twirl {
-  0% { opacity: 0; transform: translate(-35px, 80px) rotate(-140deg) scale(.2); }
-  42% { opacity: 1; transform: translate(0, 0) rotate(var(--angle)) scale(1.14); }
-  72% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx), -80px) rotate(120deg) scale(.65); }
+@keyframes accent-appear {
+  0% { opacity: 0; transform: translate(0, 12px) rotate(var(--angle)) scale(.2); }
+  28% { opacity: .94; transform: translate(0, 0) rotate(var(--angle)) scale(1.12); }
+  100% { opacity: 0; transform: translate(18px, -22px) rotate(calc(var(--angle) + 30deg)) scale(.74); }
+}
+
+@media (min-width: 1800px), (min-width: 900px) and (min-resolution: 1.5dppx) {
+  .celebration { --celebration-image: var(--art-4k); }
+  .team { --team-image: var(--art-4k); }
+}
+
+@media (min-width: 2400px) and (min-height: 1250px) {
+  .topbar-inner, .arena { width: min(90%, 3300px); }
+  .topbar-inner { min-height: 5.8vh; }
+  .brand { font-size: clamp(1.15rem, .95vw, 2.25rem); }
+  .brand-icon { width: clamp(46px, 1.7vw, 68px); height: auto; aspect-ratio: 1; }
+  .screen-button { min-height: 3.25vh; font-size: clamp(1rem, .72vw, 1.8rem); }
+  .arena { padding-top: 3.4vh; }
+  .matchup { margin-bottom: 4vh; font-size: min(7.1vw, 12vh); }
+  .board { gap: 1.5vw; }
+  .team { min-height: 48vh; }
+  .team-content, .team-actions { padding: 1.8vw; }
+  .team h2 { font-size: 2.7vw; }
+  .team-emblem { width: 2.5vw; }
+  .score { font-size: min(12vw, 21vh); }
+  .score[data-digits="medium"] { font-size: min(10vw, 18vh); }
+  .score[data-digits="large"] { font-size: min(6vw, 12vh); }
+  .score-caption { font-size: 1vw; }
+  .team-actions { gap: .7vw; padding-block: 1vw; }
+  .point-button, .reset-button { min-height: 4.4vh; font-size: .95vw; }
+  .point-button strong { font-size: 2vw; }
+  .timer { min-height: 11vh; grid-template-columns: 1fr minmax(240px, 15vw) 1fr; }
+  .timer-digits { font-size: 7vh; }
+  .timer h2 { font-size: 1.25vw; }
+  .timer-status, .timer-toggle { font-size: .85vw; }
+  .timer-reset, .timer-toggle { min-height: 4.1vh; }
+  .timer-reset { min-width: 4.1vh; }
+  .timer-toggle { padding-inline: 1vw; }
+  .shortcuts { font-size: .68vw; }
+  .shortcuts kbd { font-size: .6vw; }
+  .celebration-copy { width: 48vw; }
+  .celebration-team { font-size: 4.2vw; }
+  .celebration-copy strong { font-size: 23vw; }
+  .celebration-caption { font-size: 8vw; }
+  .celebration-skip { min-height: 4.1vh; padding-inline: .65vw; font-size: .85vw; }
 }
 
 @media (max-height: 770px) and (min-width: 701px) {

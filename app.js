@@ -25,7 +25,6 @@ const teams = {
     score: document.querySelector("#blue-score"),
     reset: document.querySelector('[data-reset="blue"]'),
     audio: ["machista-guitarra", "machista-trex", "machista-disparo", "machista-zap"],
-    props: ["💥", "☄️", "🦖", "⚡", "💨", "💥", "🦴", "🦖"],
   },
   pink: {
     name: "Time Feminista",
@@ -33,7 +32,6 @@ const teams = {
     score: document.querySelector("#pink-score"),
     reset: document.querySelector('[data-reset="pink"]'),
     audio: ["feminista-baby", "feminista-poker-face", "feminista-american-boy"],
-    props: ["💄", "🪮", "💳", "💅", "💎", "💋", "🎀", "💄"],
   },
 };
 
@@ -163,10 +161,9 @@ function showCelebration(key, trigger) {
 function buildCelebrationEffects(key) {
   const blue = key === "blue";
   const particles = document.createDocumentFragment();
-  const addParticle = (className, styles, symbol = "") => {
+  const addParticle = (className, styles) => {
     const particle = document.createElement("span");
     particle.className = className;
-    particle.textContent = symbol;
     for (const [name, value] of Object.entries(styles)) particle.style.setProperty("--" + name, value);
     particles.append(particle);
   };
@@ -175,13 +172,15 @@ function buildCelebrationEffects(key) {
   for (const [wave, [x, y]] of centers.entries()) {
     const delay = wave * 1.23 + .25;
     addParticle("celebration-ring", { x: x + "%", y: y + "%", delay: delay + "s" });
-    for (let index = 0; index < 26; index++) {
+    for (let index = 0; index < 32; index++) {
       const angle = Math.random() * Math.PI * 2;
       const distance = 14 + Math.random() * 42;
-      addParticle("spark", {
+      const className = index < 26 ? "spark" : "celebration-fragment";
+      addParticle(className, {
         x: x + "%", y: y + "%", angle: angle * 180 / Math.PI + "deg",
         dx: Math.cos(angle) * distance + "vw", dy: Math.sin(angle) * distance + "vh",
-        size: 3 + Math.random() * 14 + "px", delay: delay + Math.random() * .35 + "s",
+        size: (index < 26 ? 3 + Math.random() * 14 : 22 + Math.random() * 44) + "px",
+        delay: delay + Math.random() * .35 + "s",
         duration: .8 + Math.random() * 1.25 + "s",
       });
     }
@@ -196,15 +195,14 @@ function buildCelebrationEffects(key) {
     });
   }
 
-  teams[key].props.forEach((symbol, index) => {
-    addParticle("celebration-prop", {
-      x: [47, 84, 69, 86, 53, 83, 64, 77][index] + "%",
-      y: [14, 18, 62, 63, 76, 37, 24, 76][index] + "%",
-      size: [7, 5, 9, 7, 6, 8, 5, 7][index] + "vw",
-      delay: .35 + index * .4 + "s", angle: (index % 2 === 0 ? -18 : 22) + "deg",
-      dx: (index % 2 === 0 ? -10 : 8) + "vw",
-    }, symbol);
-  });
+  const accentPositions = [[44, 14], [80, 12], [87, 48], [60, 22], [67, 76], [92, 74], [53, 83], [77, 43]];
+  for (const [index, [x, y]] of accentPositions.entries()) {
+    addParticle("celebration-accent", {
+      x: x + "%", y: y + "%", size: 4 + (index % 3) * 1.2 + "vmin",
+      delay: .3 + index * .43 + "s",
+      angle: (blue ? -28 : -22) + (index % 4) * 18 + "deg",
+    });
+  }
 
   celebrationParticles.append(particles);
 }
